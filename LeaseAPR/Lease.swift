@@ -62,6 +62,31 @@ enum LeaseCalculator {
         return preTaxMonthly * (1 + i.taxPercent / 100)
     }
 
+    /// "Recommended" monthly for a given price under standard assumptions.
+    /// Used in the free-tier preview before user enters dealer numbers.
+    static func recommendedMonthly(price: Double, mileagePerYear: Int = 10_000) -> Double {
+        let est = LeaseInputs(
+            price: price,
+            down: 0,
+            tradeIn: 0,
+            termMonths: 36,
+            residual: price * 0.55,
+            monthly: 0,
+            apr: 6.5,
+            mileagePerYear: mileagePerYear,
+            taxPercent: 8.0
+        )
+        return monthlyFromAPR(est) ?? 0
+    }
+
+    /// Cost-per-mile estimate for free tier based on standard assumptions.
+    static func recommendedCostPerMile(price: Double, mileagePerYear: Int = 10_000) -> Double {
+        let monthly = recommendedMonthly(price: price, mileagePerYear: mileagePerYear)
+        let totalCost = monthly * 36
+        let totalMiles = Double(mileagePerYear) * 3
+        return totalMiles > 0 ? totalCost / totalMiles : 0
+    }
+
     /// Summary metrics (total, interest, cost-per-mile, warnings) for current state.
     static func summarize(_ i: LeaseInputs) -> LeaseResult {
         let capCost = i.price - i.down - i.tradeIn

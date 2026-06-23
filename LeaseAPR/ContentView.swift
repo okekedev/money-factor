@@ -19,6 +19,7 @@ struct ContentView: View {
 
     private var result: LeaseResult { LeaseCalculator.summarize(inputs) }
     private var validInputs: Bool { result.warning == nil }
+    private var isPro: Bool { subStore.isSubscribed }
 
     var body: some View {
         NavigationStack {
@@ -28,8 +29,12 @@ struct ContentView: View {
                     VStack(spacing: 18) {
                         resultCard
                         inputCard
-                        saveButton
-                        if !savedStore.leases.isEmpty {
+                        if isPro {
+                            saveButton
+                        } else {
+                            unlockProBanner
+                        }
+                        if isPro && !savedStore.leases.isEmpty {
                             savedSection
                         }
                     }
@@ -45,12 +50,14 @@ struct ContentView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showSavedSheet = true
-                    } label: {
-                        Image(systemName: "bookmark.fill")
-                            .foregroundStyle(.tint)
+                if isPro {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            showSavedSheet = true
+                        } label: {
+                            Image(systemName: "bookmark.fill")
+                                .foregroundStyle(.tint)
+                        }
                     }
                 }
                 ToolbarItem(placement: .keyboard) {
@@ -95,7 +102,6 @@ struct ContentView: View {
 
     // MARK: - Bindings (live recompute)
 
-    /// User-edited Monthly → derive new APR.
     private var bindMonthly: Binding<Double> {
         Binding(
             get: { inputs.monthly },
@@ -108,7 +114,6 @@ struct ContentView: View {
         )
     }
 
-    /// User-edited APR → derive new Monthly.
     private var bindAPR: Binding<Double> {
         Binding(
             get: { inputs.apr },
@@ -121,7 +126,6 @@ struct ContentView: View {
         )
     }
 
-    /// User-edited anything-else → derive new Monthly, APR stays anchored.
     private func bindOther<V>(_ kp: WritableKeyPath<LeaseInputs, V>) -> Binding<V> {
         Binding(
             get: { inputs[keyPath: kp] },
@@ -159,17 +163,17 @@ struct ContentView: View {
         .ignoresSafeArea()
     }
 
-    // MARK: - Result
+    // MARK: - Result card
 
     private var resultCard: some View {
-        VStack(spacing: 14) {
-            HStack {
+        VStack(spacing: 16) {
+            HStack(alignment: .top) {
                 Spacer()
-                carHero
+                carMark
                 Spacer()
             }
             .overlay(alignment: .trailing) {
-                if subStore.isSubscribed && validInputs {
+                if isPro && validInputs {
                     Button { showShareSheet = true } label: {
                         Image(systemName: "square.and.arrow.up")
                             .font(.body.weight(.medium))
@@ -180,73 +184,109 @@ struct ContentView: View {
                 }
             }
 
-            heroMetrics
-            if let cpm = result.costPerMile, validInputs {
-                Divider().padding(.horizontal, 32)
-                HStack(spacing: 24) {
-                    miniMetric("Total", currencyFormat(result.totalCost))
-                    Divider().frame(height: 28)
-                    miniMetric("Interest", currencyFormat(result.totalInterest))
-                    Divider().frame(height: 28)
-                    miniMetric("Cost / mi", currencyFormatPrecise(cpm))
-                }
-            } else if let warning = result.warning {
-                Label(warningText(warning), systemImage: "exclamationmark.triangle.fill")
-                    .font(.footnote)
-                    .foregroundStyle(.orange)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
+            if isPro {
+                proResultView
+            } else {
+                freeResultView
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 22)
         .padding(.horizontal, 20)
         .background(cardBackground)
-        .animation(.smooth(duration: 0.35), value: subStore.isSubscribed)
+        .animation(.smooth(duration: 0.35), value: isPro)
     }
 
-    private var carHero: some View {
+    private var carMark: some View {
         Image(systemName: "car.side.fill")
-            .font(.system(size: 52, weight: .light))
+            .font(.system(size: 32, weight: .light))
             .foregroundStyle(
                 .linearGradient(
-                    colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                    colors: [Color.accentColor, Color.accentColor.opacity(0.65)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
             )
             .symbolEffect(.breathe.plain, options: .repeating)
-            .shadow(color: Color.accentColor.opacity(0.3), radius: 16, y: 6)
     }
 
     @ViewBuilder
-    private var heroMetrics: some View {
+    private var freeResultView: some View {
+        let estMonthly = LeaseCalculator.recommendedMonthly(price: inputs.price)
+        let estCPM = LeaseCalculator.recommendedCostPerMile(price: inputs.price)
+        VStack(spacing: 8) {
+            metricLabel("Expected Monthly")
+            Text("~\(currencyFormat(estMonthly))")
+                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+                .monospacedDigit()
+                .foregroundStyle(.primary)
+            Text("36mo · 10K mi/yr · 6.5% APR estimate")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .padding(.bottom, 4)
+
+        Divider().padding(.horizontal, 32)
+
         VStack(spacing: 6) {
-            Text("REAL APR")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1.2)
-            if subStore.isSubscribed {
-                Text(percentFormat(inputs.apr / 100))
-                    .font(.system(size: 68, weight: .bold, design: .rounded))
+            metricLabel("Cost Per Mile")
+            Text(currencyFormatPrecise(estCPM))
+                .font(.system(size: 56, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+                .monospacedDigit()
+                .foregroundStyle(.linearGradient(
+                    colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                ))
+        }
+    }
+
+    @ViewBuilder
+    private var proResultView: some View {
+        VStack(spacing: 6) {
+            metricLabel("Real APR")
+            Text(percentFormat(inputs.apr / 100))
+                .font(.system(size: 40, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+                .monospacedDigit()
+                .foregroundStyle(aprGradient(inputs.apr))
+        }
+
+        if validInputs {
+            HStack(spacing: 24) {
+                miniMetric("Total", currencyFormat(result.totalCost))
+                Divider().frame(height: 28)
+                miniMetric("Interest", currencyFormat(result.totalInterest))
+            }
+
+            Divider().padding(.horizontal, 32)
+
+            VStack(spacing: 6) {
+                metricLabel("Cost Per Mile")
+                Text(currencyFormatPrecise(result.costPerMile ?? 0))
+                    .font(.system(size: 56, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())
                     .monospacedDigit()
-                    .foregroundStyle(aprGradient(inputs.apr))
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-            } else {
-                Button { showPaywall = true } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "lock.fill")
-                            .font(.system(size: 32, weight: .semibold))
-                        Text("Tap to Unlock")
-                            .font(.system(size: 28, weight: .semibold, design: .rounded))
-                    }
-                    .foregroundStyle(Color.accentColor)
-                }
-                .buttonStyle(.plain)
+                    .foregroundStyle(.linearGradient(
+                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    ))
             }
+        } else if let warning = result.warning {
+            Label(warningText(warning), systemImage: "exclamationmark.triangle.fill")
+                .font(.footnote)
+                .foregroundStyle(.orange)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
         }
+    }
+
+    private func metricLabel(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .tracking(1.2)
     }
 
     private func miniMetric(_ label: String, _ value: String) -> some View {
@@ -258,15 +298,31 @@ struct ContentView: View {
             Text(value)
                 .font(.callout.weight(.semibold))
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Inputs
 
+    @ViewBuilder
     private var inputCard: some View {
+        if isPro {
+            proInputCard
+        } else {
+            freeInputCard
+        }
+    }
+
+    private var freeInputCard: some View {
+        VStack(spacing: 0) {
+            row(.price, icon: "tag.fill", label: "Price",
+                summary: currencyFormat(inputs.price)) {
+                currencyField(bindOther(\.price), field: .price)
+            }
+        }
+        .background(cardBackground)
+    }
+
+    private var proInputCard: some View {
         VStack(spacing: 0) {
             row(.price, icon: "tag.fill", label: "Price",
                 summary: currencyFormat(inputs.price)) {
@@ -304,7 +360,10 @@ struct ContentView: View {
                 currencyField(bindMonthly, field: .monthly)
             }
             divider
-            aprRow
+            row(.apr, icon: "percent", label: "APR",
+                summary: "\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%") {
+                percentField(bindAPR, field: .apr)
+            }
             divider
             row(.mileage, icon: "speedometer", label: "Mileage",
                 summary: "\(inputs.mileagePerYear.formatted()) / yr") {
@@ -317,62 +376,12 @@ struct ContentView: View {
                 .frame(height: 110)
             }
             divider
-            row(.tax, icon: "percent", label: "Tax",
+            row(.tax, icon: "dollarsign.circle", label: "Tax",
                 summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%") {
                 percentField(bindOther(\.taxPercent), field: .tax)
             }
         }
         .background(cardBackground)
-    }
-
-    @ViewBuilder
-    private var aprRow: some View {
-        let isOpen = expanded.contains(.apr)
-        VStack(spacing: 0) {
-            Button {
-                if subStore.isSubscribed {
-                    withAnimation(.smooth(duration: 0.28)) {
-                        if isOpen { expanded.remove(.apr) } else { expanded.insert(.apr) }
-                    }
-                } else {
-                    showPaywall = true
-                }
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: subStore.isSubscribed ? "percent" : "lock.fill")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.tint)
-                        .frame(width: 24)
-                    Text("APR").font(.body).foregroundStyle(.primary)
-                    Spacer()
-                    Group {
-                        if subStore.isSubscribed {
-                            Text("\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%")
-                        } else {
-                            Text("Locked").foregroundStyle(.secondary)
-                        }
-                    }
-                    .font(.body)
-                    .monospacedDigit()
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .rotationEffect(.degrees(isOpen && subStore.isSubscribed ? 90 : 0))
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            if isOpen && subStore.isSubscribed {
-                percentField(bindAPR, field: .apr)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 14)
-                    .padding(.top, 2)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-        }
     }
 
     @ViewBuilder
@@ -466,7 +475,44 @@ struct ContentView: View {
             .padding(.leading, 52)
     }
 
-    // MARK: - Save button
+    // MARK: - Unlock Pro banner (free tier)
+
+    private var unlockProBanner: some View {
+        Button {
+            showPaywall = true
+        } label: {
+            VStack(spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: "lock.open.fill")
+                        .font(.title3)
+                    Text("Unlock LeaseAPR Pro")
+                        .font(.body.weight(.semibold))
+                }
+                Text("Enter your dealer's numbers. See your Real APR, edit every field, save and compare offers.")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.horizontal, 12)
+            }
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity)
+            .foregroundStyle(.white)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.accentColor, Color.accentColor.opacity(0.75)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .shadow(color: Color.accentColor.opacity(0.3), radius: 14, y: 6)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Save button (pro)
 
     private var saveButton: some View {
         Button {
@@ -714,7 +760,7 @@ private struct ShareCardView: View {
     let result: LeaseResult
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 16) {
             HStack(spacing: 8) {
                 Image(systemName: "car.side.fill")
                     .font(.title3)
@@ -723,10 +769,12 @@ private struct ShareCardView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 0) {
-                column("REAL APR", percentString(inputs.apr / 100), color: .orange)
-                Divider().frame(height: 56)
-                column("COST / MILE", currencyString(result.costPerMile ?? 0, fraction: 2), color: .primary)
+            VStack(spacing: 4) {
+                Text("REAL APR").font(.caption.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
+                Text(percentString(inputs.apr / 100))
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.orange)
             }
             Divider()
             HStack(spacing: 18) {
@@ -737,6 +785,13 @@ private struct ShareCardView: View {
             HStack(spacing: 18) {
                 miniRow("Total", currencyString(result.totalCost, fraction: 0))
                 miniRow("Interest", currencyString(result.totalInterest, fraction: 0))
+            }
+            VStack(spacing: 4) {
+                Text("COST PER MILE").font(.caption.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
+                Text(currencyString(result.costPerMile ?? 0, fraction: 2))
+                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.accentColor)
             }
             Text("leaseapr.app")
                 .font(.caption2)
@@ -750,22 +805,6 @@ private struct ShareCardView: View {
             )
         )
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-    }
-
-    private func column(_ label: String, _ value: String, color: Color) -> some View {
-        VStack(spacing: 6) {
-            Text(label)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1.0)
-            Text(value)
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(color)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private func miniRow(_ label: String, _ value: String) -> some View {
