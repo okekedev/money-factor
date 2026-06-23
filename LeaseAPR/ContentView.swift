@@ -25,24 +25,25 @@ struct ContentView: View {
         NavigationStack {
             ZStack {
                 backgroundLayer
-                ScrollView {
-                    VStack(spacing: 18) {
-                        resultCard
-                        inputCard
-                        if isPro {
-                            saveButton
-                        } else {
-                            unlockProBanner
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 18) {
+                            resultCard
+                            inputCard
+                            if isPro && !savedStore.leases.isEmpty {
+                                savedSection
+                            }
                         }
-                        if isPro && !savedStore.leases.isEmpty {
-                            savedSection
-                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                        .padding(.bottom, 24)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 40)
+                    .scrollDismissesKeyboard(.interactively)
+
+                    bottomActionBar
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 12)
                 }
-                .scrollDismissesKeyboard(.interactively)
 
                 ConfettiBurst(trigger: confettiTrigger)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -58,12 +59,6 @@ struct ContentView: View {
                             Image(systemName: "bookmark.fill")
                                 .foregroundStyle(.tint)
                         }
-                    }
-                }
-                ToolbarItem(placement: .keyboard) {
-                    HStack {
-                        Spacer()
-                        Button("Done") { focused = nil }
                     }
                 }
             }
@@ -475,6 +470,17 @@ struct ContentView: View {
             .fill(Color(.separator).opacity(0.5))
             .frame(height: 0.5)
             .padding(.leading, 52)
+    }
+
+    // MARK: - Bottom action bar (sticky)
+
+    @ViewBuilder
+    private var bottomActionBar: some View {
+        if isPro {
+            saveButton
+        } else {
+            unlockProBanner
+        }
     }
 
     // MARK: - Unlock Pro banner (free tier)
