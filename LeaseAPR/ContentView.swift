@@ -13,7 +13,7 @@ struct ContentView: View {
     @State private var saveName: String = ""
     @FocusState private var focused: Field?
     @StateObject private var savedStore = SavedLeaseStore()
-    @StateObject private var subStore = SubscriptionStore()
+    @State private var subStore = SubscriptionStore()
 
     enum Field: String, Hashable, CaseIterable {
         case price, down, tradeIn, term, residual, monthly, mileage, tax
@@ -64,7 +64,10 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showPaywall) {
                 PaywallView(onSubscribed: { runCalculate() })
-                    .environmentObject(subStore)
+                    .environment(subStore)
+            }
+            .task {
+                await subStore.load()
             }
             .sheet(isPresented: $showSaveSheet) {
                 saveSheet

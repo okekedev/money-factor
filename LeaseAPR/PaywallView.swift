@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 
 struct PaywallView: View {
-    @EnvironmentObject var store: SubscriptionStore
+    @Environment(SubscriptionStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     var onSubscribed: () -> Void = {}
 
