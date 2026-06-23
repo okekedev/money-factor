@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Done" : { "extractionState" : "manual" },
+    "LeaseAPR" : { "extractionState" : "manual" },
+    "Real APR" : { "extractionState" : "manual" },
+    "Total" : { "extractionState" : "manual" },
+    "Interest" : { "extractionState" : "manual" },
+    "Price" : { "extractionState" : "manual" },
+    "Down" : { "extractionState" : "manual" },
+    "Trade-in" : { "extractionState" : "manual" },
+    "Term" : { "extractionState" : "manual" },
+    "Residual" : { "extractionState" : "manual" },
+    "Monthly" : { "extractionState" : "manual" },
+    "Tax" : { "extractionState" : "manual" },
+    "Monthly is below depreciation. Recheck residual or monthly." : { "extractionState" : "manual" },
+    "Residual exceeds cap cost. Recheck residual." : { "extractionState" : "manual" },
+    "Check inputs." : { "extractionState" : "manual" },
+    "%@ mo" : { "extractionState" : "manual" }
+  },
+  "version" : "1.0"
+}
