@@ -48,6 +48,12 @@ struct ContentView: View {
                 ConfettiBurst(trigger: confettiTrigger)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if focused != nil {
+                    focused = nil
+                }
+            }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
