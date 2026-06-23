@@ -304,8 +304,59 @@ struct ContentView: View {
         VStack(spacing: 0) {
             padRow(.price, icon: "tag.fill", label: "Price",
                    summary: currencyFormat(inputs.price), mode: .integer)
+            divider
+            lockedRow(icon: "dollarsign.circle.fill", label: "Down",
+                      summary: currencyFormat(inputs.down))
+            divider
+            lockedRow(icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
+                      summary: currencyFormat(inputs.tradeIn))
+            divider
+            lockedRow(icon: "clock.fill", label: "Term",
+                      summary: "\(inputs.termMonths) mo")
+            divider
+            lockedRow(icon: "chart.line.downtrend.xyaxis", label: "Residual",
+                      summary: currencyFormat(inputs.residual))
+            divider
+            lockedRow(icon: "calendar", label: "Monthly",
+                      summary: currencyFormat(inputs.monthly))
+            divider
+            lockedRow(icon: "percent", label: "APR",
+                      summary: "\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%")
+            divider
+            lockedRow(icon: "speedometer", label: "Mileage",
+                      summary: "\(inputs.mileagePerYear.formatted()) / yr")
+            divider
+            lockedRow(icon: "dollarsign.circle", label: "Tax",
+                      summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%")
         }
         .background(cardBackground)
+    }
+
+    private func lockedRow(icon: String, label: String, summary: String) -> some View {
+        Button {
+            showPaywall = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.tint)
+                    .frame(width: 24)
+                Text(label).font(.body).foregroundStyle(.primary)
+                Spacer()
+                Text(summary)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .monospacedDigit()
+                Image(systemName: "lock.fill")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(0.28)
     }
 
     private var proInputCard: some View {
