@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06E8A5C8C3F556F46D45AA85 /* NumberPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A0AC7CC914EC9A546D94504 /* NumberPadView.swift */; };
 		7F8BB7E5E71BB072118AAFE2 /* Lease.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864C7F979FE73A5DA77CCF5F /* Lease.swift */; };
 		969E9E5CFB9A3E3998021064 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 63E46EF40B5EE0DAD262EB85 /* Localizable.xcstrings */; };
 		9CCAD9E5370C17A18E89B7DA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8760B7082C6289149D2EF331 /* ContentView.swift */; };
@@ -26,6 +27,7 @@
 		864C7F979FE73A5DA77CCF5F /* Lease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lease.swift; sourceTree = "<group>"; };
 		8760B7082C6289149D2EF331 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		90F97186E5E61C00C91D795E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9A0AC7CC914EC9A546D94504 /* NumberPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberPadView.swift; sourceTree = "<group>"; };
 		F6C56C20FB4CBD8B1F456817 /* LeaseAPRApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaseAPRApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -55,6 +57,7 @@
 				864C7F979FE73A5DA77CCF5F /* Lease.swift */,
 				F6C56C20FB4CBD8B1F456817 /* LeaseAPRApp.swift */,
 				63E46EF40B5EE0DAD262EB85 /* Localizable.xcstrings */,
+				9A0AC7CC914EC9A546D94504 /* NumberPadView.swift */,
 				11E6502383B9F323DC926B8D /* PaywallView.swift */,
 				43D5251677D96575199A9190 /* Subscription.swift */,
 			);
@@ -136,6 +139,7 @@
 				9CCAD9E5370C17A18E89B7DA /* ContentView.swift in Sources */,
 				7F8BB7E5E71BB072118AAFE2 /* Lease.swift in Sources */,
 				D3E551ECF60743F3108A6CB1 /* LeaseAPRApp.swift in Sources */,
+				06E8A5C8C3F556F46D45AA85 /* NumberPadView.swift in Sources */,
 				E7BDD921AB8C425CB749409C /* PaywallView.swift in Sources */,
 				B99A9A987318DB456FB03D25 /* Subscription.swift in Sources */,
 			);

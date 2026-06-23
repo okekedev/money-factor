@@ -2,14 +2,14 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var inputs: LeaseInputs = Self.loadOrDefault()
-    @State private var expanded: Set<Field> = [.price]
+    @State private var editingField: Field? = nil
+    @State private var draft: String = ""
     @State private var confettiTrigger: Int = 0
     @State private var showPaywall: Bool = false
     @State private var showSaveSheet: Bool = false
     @State private var showSavedSheet: Bool = false
     @State private var showShareSheet: Bool = false
     @State private var saveName: String = ""
-    @FocusState private var focused: Field?
     @StateObject private var savedStore = SavedLeaseStore()
     @State private var subStore = SubscriptionStore()
 
@@ -26,19 +26,27 @@ struct ContentView: View {
             ZStack {
                 backgroundLayer
                 VStack(spacing: 0) {
-                    ScrollView {
-                        VStack(spacing: 18) {
-                            resultCard
-                            inputCard
-                            if isPro && !savedStore.leases.isEmpty {
-                                savedSection
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            VStack(spacing: 18) {
+                                resultCard
+                                inputCard
+                                if isPro && !savedStore.leases.isEmpty {
+                                    savedSection
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.top, 12)
+                            .padding(.bottom, 24)
+                        }
+                        .scrollDismissesKeyboard(.interactively)
+                        .onChange(of: editingField) { _, new in
+                            guard let new else { return }
+                            withAnimation(.smooth(duration: 0.35)) {
+                                proxy.scrollTo(new, anchor: .center)
                             }
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 12)
-                        .padding(.bottom, 24)
                     }
-                    .scrollDismissesKeyboard(.interactively)
 
                     bottomActionBar
                         .padding(.horizontal, 16)
@@ -50,8 +58,9 @@ struct ContentView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture {
-                if focused != nil {
-                    focused = nil
+                if editingField != nil {
+                    commitDraft()
+                    editingField = nil
                 }
             }
             .navigationTitle("")
@@ -101,31 +110,7 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Bindings (live recompute)
-
-    private var bindMonthly: Binding<Double> {
-        Binding(
-            get: { inputs.monthly },
-            set: { newMonthly in
-                inputs.monthly = newMonthly
-                if let newAPR = LeaseCalculator.aprFromMonthly(inputs) {
-                    inputs.apr = newAPR
-                }
-            }
-        )
-    }
-
-    private var bindAPR: Binding<Double> {
-        Binding(
-            get: { inputs.apr },
-            set: { newAPR in
-                inputs.apr = newAPR
-                if let newMonthly = LeaseCalculator.monthlyFromAPR(inputs) {
-                    inputs.monthly = newMonthly
-                }
-            }
-        )
-    }
+    // MARK: - Picker binding (live recompute for Term, Mileage)
 
     private func bindOther<V>(_ kp: WritableKeyPath<LeaseInputs, V>) -> Binding<V> {
         Binding(
@@ -317,33 +302,25 @@ struct ContentView: View {
 
     private var freeInputCard: some View {
         VStack(spacing: 0) {
-            row(.price, icon: "tag.fill", label: "Price",
-                summary: currencyFormat(inputs.price)) {
-                currencyField(bindOther(\.price), field: .price)
-            }
+            padRow(.price, icon: "tag.fill", label: "Price",
+                   summary: currencyFormat(inputs.price), mode: .integer)
         }
         .background(cardBackground)
     }
 
     private var proInputCard: some View {
         VStack(spacing: 0) {
-            row(.price, icon: "tag.fill", label: "Price",
-                summary: currencyFormat(inputs.price)) {
-                currencyField(bindOther(\.price), field: .price)
-            }
+            padRow(.price, icon: "tag.fill", label: "Price",
+                   summary: currencyFormat(inputs.price), mode: .integer)
             divider
-            row(.down, icon: "dollarsign.circle.fill", label: "Down",
-                summary: currencyFormat(inputs.down)) {
-                currencyField(bindOther(\.down), field: .down)
-            }
+            padRow(.down, icon: "dollarsign.circle.fill", label: "Down",
+                   summary: currencyFormat(inputs.down), mode: .integer)
             divider
-            row(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
-                summary: currencyFormat(inputs.tradeIn)) {
-                currencyField(bindOther(\.tradeIn), field: .tradeIn)
-            }
+            padRow(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
+                   summary: currencyFormat(inputs.tradeIn), mode: .integer)
             divider
-            row(.term, icon: "clock.fill", label: "Term",
-                summary: "\(inputs.termMonths) mo") {
+            pickerRow(.term, icon: "clock.fill", label: "Term",
+                      summary: "\(inputs.termMonths) mo") {
                 Picker("", selection: bindOther(\.termMonths)) {
                     ForEach([24, 27, 30, 33, 36, 39, 42, 48], id: \.self) { m in
                         Text("\(m) months").tag(m)
@@ -353,23 +330,18 @@ struct ContentView: View {
                 .frame(height: 110)
             }
             divider
-            row(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
-                summary: currencyFormat(inputs.residual)) {
-                currencyField(bindOther(\.residual), field: .residual)
-            }
+            padRow(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
+                   summary: currencyFormat(inputs.residual), mode: .integer)
             divider
-            row(.monthly, icon: "calendar", label: "Monthly",
-                summary: currencyFormat(inputs.monthly)) {
-                currencyField(bindMonthly, field: .monthly)
-            }
+            padRow(.monthly, icon: "calendar", label: "Monthly",
+                   summary: currencyFormat(inputs.monthly), mode: .integer)
             divider
-            row(.apr, icon: "percent", label: "APR",
-                summary: "\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%") {
-                percentField(bindAPR, field: .apr)
-            }
+            padRow(.apr, icon: "percent", label: "APR",
+                   summary: "\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%",
+                   mode: .decimal)
             divider
-            row(.mileage, icon: "speedometer", label: "Mileage",
-                summary: "\(inputs.mileagePerYear.formatted()) / yr") {
+            pickerRow(.mileage, icon: "speedometer", label: "Mileage",
+                      summary: "\(inputs.mileagePerYear.formatted()) / yr") {
                 Picker("", selection: bindOther(\.mileagePerYear)) {
                     ForEach([5_000, 7_500, 10_000, 12_000, 15_000, 18_000, 20_000], id: \.self) { m in
                         Text("\(m.formatted()) / yr").tag(m)
@@ -379,24 +351,71 @@ struct ContentView: View {
                 .frame(height: 110)
             }
             divider
-            row(.tax, icon: "dollarsign.circle", label: "Tax",
-                summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%") {
-                percentField(bindOther(\.taxPercent), field: .tax)
-            }
+            padRow(.tax, icon: "dollarsign.circle", label: "Tax",
+                   summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%",
+                   mode: .decimal)
         }
         .background(cardBackground)
     }
 
+    /// Row whose editor is the inline custom number pad.
+    private func padRow(_ field: Field, icon: String, label: String, summary: String, mode: NumberPad.Mode) -> some View {
+        let isOpen = editingField == field
+        return VStack(spacing: 0) {
+            EmptyView().id(field)
+            Button {
+                handleRowTap(field, mode: mode)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: icon)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.tint)
+                        .frame(width: 24)
+                    Text(label).font(.body).foregroundStyle(.primary)
+                    Spacer()
+                    Text(summary)
+                        .font(.body)
+                        .foregroundStyle(isOpen ? .secondary : .primary)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isOpen {
+                VStack(spacing: 14) {
+                    draftDisplay(mode: mode)
+                    NumberPad(draft: $draft, mode: mode)
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 14)
+                .padding(.top, 4)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+
+    /// Row whose editor is a Picker (Term, Mileage).
     @ViewBuilder
-    private func row<Content: View>(
+    private func pickerRow<Content: View>(
         _ field: Field, icon: String, label: String, summary: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        let isOpen = expanded.contains(field)
+        let isOpen = editingField == field
         VStack(spacing: 0) {
+            EmptyView().id(field)
             Button {
-                withAnimation(.smooth(duration: 0.28)) {
-                    if isOpen { expanded.remove(field) } else { expanded.insert(field) }
+                if isOpen {
+                    withAnimation(.smooth(duration: 0.28)) { editingField = nil }
+                } else {
+                    if editingField != nil { commitDraft() }
+                    withAnimation(.smooth(duration: 0.28)) { editingField = field }
                 }
             } label: {
                 HStack(spacing: 12) {
@@ -431,37 +450,97 @@ struct ContentView: View {
         }
     }
 
-    private func currencyField(_ value: Binding<Double>, field: Field) -> some View {
-        TextField("", value: value, format: .currency(code: Locale.current.currency?.identifier ?? "USD").precision(.fractionLength(0)))
-            .keyboardType(.numberPad)
-            .multilineTextAlignment(.leading)
+    private func draftDisplay(mode: NumberPad.Mode) -> some View {
+        let display: String = {
+            if draft.isEmpty { return mode == .integer ? "0" : "0" }
+            if mode == .integer {
+                let n = Double(draft) ?? 0
+                return n.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD").precision(.fractionLength(0)))
+            } else {
+                return "\(draft)%"
+            }
+        }()
+        return Text(display)
+            .font(.system(size: 32, weight: .bold, design: .rounded))
             .monospacedDigit()
-            .font(.title3.weight(.semibold))
-            .focused($focused, equals: field)
+            .contentTransition(.numericText())
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 12)
                     .fill(Color(.tertiarySystemGroupedBackground))
             )
     }
 
-    private func percentField(_ value: Binding<Double>, field: Field) -> some View {
-        HStack {
-            TextField("", value: value, format: .number.precision(.fractionLength(0...2)))
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.leading)
-                .monospacedDigit()
-                .font(.title3.weight(.semibold))
-                .focused($focused, equals: field)
-            Text("%").foregroundStyle(.secondary)
+    private func handleRowTap(_ field: Field, mode: NumberPad.Mode) {
+        if editingField == field {
+            withAnimation(.smooth(duration: 0.28)) {
+                commitDraft()
+                editingField = nil
+            }
+        } else {
+            if editingField != nil { commitDraft() }
+            withAnimation(.smooth(duration: 0.28)) {
+                editingField = field
+                draft = initialDraft(for: field, mode: mode)
+            }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Color(.tertiarySystemGroupedBackground))
-        )
+    }
+
+    private func initialDraft(for field: Field, mode: NumberPad.Mode) -> String {
+        switch field {
+        case .price: return String(Int(inputs.price))
+        case .down: return String(Int(inputs.down))
+        case .tradeIn: return String(Int(inputs.tradeIn))
+        case .residual: return String(Int(inputs.residual))
+        case .monthly: return String(Int(inputs.monthly))
+        case .apr: return formatDecimal(inputs.apr)
+        case .tax: return formatDecimal(inputs.taxPercent)
+        case .term, .mileage: return ""
+        }
+    }
+
+    private func formatDecimal(_ value: Double) -> String {
+        if value == floor(value) { return String(Int(value)) }
+        return String(format: "%.2f", value)
+    }
+
+    private func commitDraft() {
+        guard let field = editingField else { return }
+        let parsed = Double(draft) ?? 0
+        switch field {
+        case .price:
+            inputs.price = parsed
+            recomputeMonthly()
+        case .down:
+            inputs.down = parsed
+            recomputeMonthly()
+        case .tradeIn:
+            inputs.tradeIn = parsed
+            recomputeMonthly()
+        case .residual:
+            inputs.residual = parsed
+            recomputeMonthly()
+        case .monthly:
+            inputs.monthly = parsed
+            if let newAPR = LeaseCalculator.aprFromMonthly(inputs) { inputs.apr = newAPR }
+        case .apr:
+            inputs.apr = parsed
+            recomputeMonthly()
+        case .tax:
+            inputs.taxPercent = parsed
+            recomputeMonthly()
+        case .term, .mileage:
+            break
+        }
+    }
+
+    private func recomputeMonthly() {
+        if let newMonthly = LeaseCalculator.monthlyFromAPR(inputs) {
+            inputs.monthly = newMonthly
+        }
     }
 
     private var cardBackground: some View {
