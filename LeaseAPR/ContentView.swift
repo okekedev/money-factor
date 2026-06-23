@@ -2,35 +2,89 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var inputs: LeaseInputs = Self.loadOrDefault()
+    @State private var expanded: Set<Field> = [.price]
+    @State private var calculated: Bool = false
+    @State private var isCalculating: Bool = false
+    @State private var confettiTrigger: Int = 0
+    @State private var showPaywall: Bool = false
+    @State private var showSaveSheet: Bool = false
+    @State private var showSavedSheet: Bool = false
+    @State private var showShareSheet: Bool = false
+    @State private var saveName: String = ""
     @FocusState private var focused: Field?
+    @StateObject private var savedStore = SavedLeaseStore()
+    @StateObject private var subStore = SubscriptionStore()
 
-    enum Field: Hashable { case price, down, tradeIn, residual, monthly, tax }
+    enum Field: String, Hashable, CaseIterable {
+        case price, down, tradeIn, term, residual, monthly, mileage, tax
+    }
 
     private var result: LeaseResult { LeaseCalculator.compute(inputs) }
+    private var canCalculate: Bool { result.apr != nil }
 
     var body: some View {
-        ZStack {
-            backgroundLayer
-            ScrollView {
-                VStack(spacing: 20) {
-                    resultCard
-                    inputCard
+        NavigationStack {
+            ZStack {
+                backgroundLayer
+                ScrollView {
+                    VStack(spacing: 18) {
+                        resultCard
+                        inputCard
+                        actionButtons
+                        if !savedStore.leases.isEmpty {
+                            savedSection
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 32)
+                .scrollDismissesKeyboard(.interactively)
+
+                ConfettiBurst(trigger: confettiTrigger)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .scrollDismissesKeyboard(.interactively)
-        }
-        .toolbar {
-            ToolbarItem(placement: .keyboard) {
-                HStack {
-                    Spacer()
-                    Button("Done") { focused = nil }
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showSavedSheet = true
+                    } label: {
+                        Image(systemName: "bookmark.fill")
+                            .foregroundStyle(.tint)
+                    }
+                }
+                ToolbarItem(placement: .keyboard) {
+                    HStack {
+                        Spacer()
+                        Button("Done") { focused = nil }
+                    }
                 }
             }
+            .sheet(isPresented: $showPaywall) {
+                PaywallView(onSubscribed: { runCalculate() })
+                    .environmentObject(subStore)
+            }
+            .sheet(isPresented: $showSaveSheet) {
+                saveSheet
+                    .presentationDetents([.height(240)])
+                    .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showSavedSheet) {
+                savedListSheet
+            }
+            .sheet(isPresented: $showShareSheet) {
+                if let img = renderShareImage() {
+                    ShareSheet(items: [img])
+                        .presentationDetents([.medium, .large])
+                }
+            }
+            .onChange(of: inputs) { _, new in
+                Self.save(new)
+                if calculated { calculated = false }
+            }
         }
-        .onChange(of: inputs) { _, new in Self.save(new) }
     }
 
     // MARK: - Background
@@ -62,53 +116,67 @@ struct ContentView: View {
 
     private var resultCard: some View {
         VStack(spacing: 14) {
-            carHero
-                .padding(.top, 4)
-
-            Text("Real APR")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-                .textCase(.uppercase)
-                .tracking(1.4)
-
-            Group {
-                if let apr = result.apr {
-                    Text(percentFormat(apr / 100))
-                        .font(.system(size: 68, weight: .bold, design: .rounded))
-                        .contentTransition(.numericText())
-                        .monospacedDigit()
-                        .foregroundStyle(aprGradient(apr))
-                } else {
-                    Text("—")
-                        .font(.system(size: 68, weight: .bold, design: .rounded))
-                        .foregroundStyle(.secondary)
+            HStack {
+                Spacer()
+                carHero
+                Spacer()
+            }
+            .overlay(alignment: .trailing) {
+                if calculated && canCalculate {
+                    Button { showShareSheet = true } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(.tint)
+                            .padding(8)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
 
-            if let warning = result.warning {
+            if isCalculating {
+                VStack(spacing: 10) {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(Color.accentColor)
+                    Text("Calculating…")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(height: 100)
+            } else if calculated, let apr = result.apr, let cpm = result.costPerMile {
+                heroMetrics(apr: apr, costPerMile: cpm)
+                Divider().padding(.horizontal, 32)
+                HStack(spacing: 24) {
+                    miniMetric("Total", currencyFormat(result.totalCost))
+                    Divider().frame(height: 28)
+                    miniMetric("Interest", currencyFormat(result.totalInterest))
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.95)))
+            } else if let warning = result.warning, calculated {
                 Label(warningText(warning), systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote)
                     .foregroundStyle(.orange)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
-            } else if result.apr != nil {
-                HStack(spacing: 24) {
-                    metric("Total", currencyFormat(result.totalCost))
-                    Divider().frame(height: 32)
-                    metric("Interest", currencyFormat(result.totalInterest))
-                }
-                .padding(.top, 2)
+                    .padding(.vertical, 12)
+            } else {
+                Text("Enter your lease details")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 18)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 22)
         .padding(.horizontal, 20)
         .background(cardBackground)
+        .animation(.smooth(duration: 0.35), value: calculated)
+        .animation(.smooth(duration: 0.25), value: isCalculating)
     }
 
     private var carHero: some View {
         Image(systemName: "car.side.fill")
-            .font(.system(size: 56, weight: .light))
+            .font(.system(size: 52, weight: .light))
             .foregroundStyle(
                 .linearGradient(
                     colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
@@ -120,7 +188,44 @@ struct ContentView: View {
             .shadow(color: Color.accentColor.opacity(0.3), radius: 16, y: 6)
     }
 
-    private func metric(_ label: String, _ value: String) -> some View {
+    private func heroMetrics(apr: Double, costPerMile: Double) -> some View {
+        HStack(spacing: 0) {
+            metricColumn(
+                label: "Real APR",
+                value: percentFormat(apr / 100),
+                gradient: aprGradient(apr)
+            )
+            Divider().frame(height: 64)
+            metricColumn(
+                label: "Cost / Mile",
+                value: currencyFormatPrecise(costPerMile),
+                gradient: LinearGradient(
+                    colors: [.primary, .primary.opacity(0.7)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+        }
+    }
+
+    private func metricColumn(label: String, value: String, gradient: LinearGradient) -> some View {
+        VStack(spacing: 6) {
+            Text(label.uppercased())
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .tracking(1.0)
+            Text(value)
+                .font(.system(size: 36, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+                .monospacedDigit()
+                .foregroundStyle(gradient)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func miniMetric(_ label: String, _ value: String) -> some View {
         VStack(spacing: 2) {
             Text(label.uppercased())
                 .font(.caption2.weight(.semibold))
@@ -136,21 +241,136 @@ struct ContentView: View {
 
     private var inputCard: some View {
         VStack(spacing: 0) {
-            currencyRow(icon: "tag.fill", label: "Price", value: $inputs.price, field: .price)
+            row(.price, icon: "tag.fill", label: "Price",
+                summary: currencyFormat(inputs.price)) {
+                currencyField($inputs.price, field: .price)
+            }
             divider
-            currencyRow(icon: "dollarsign.circle.fill", label: "Down", value: $inputs.down, field: .down)
+            row(.down, icon: "dollarsign.circle.fill", label: "Down",
+                summary: currencyFormat(inputs.down)) {
+                currencyField($inputs.down, field: .down)
+            }
             divider
-            currencyRow(icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in", value: $inputs.tradeIn, field: .tradeIn)
+            row(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
+                summary: currencyFormat(inputs.tradeIn)) {
+                currencyField($inputs.tradeIn, field: .tradeIn)
+            }
             divider
-            termRow
+            row(.term, icon: "clock.fill", label: "Term",
+                summary: "\(inputs.termMonths) mo") {
+                Picker("", selection: $inputs.termMonths) {
+                    ForEach([24, 27, 30, 33, 36, 39, 42, 48], id: \.self) { m in
+                        Text("\(m) months").tag(m)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .frame(height: 110)
+            }
             divider
-            currencyRow(icon: "chart.line.downtrend.xyaxis", label: "Residual", value: $inputs.residual, field: .residual)
+            row(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
+                summary: currencyFormat(inputs.residual)) {
+                currencyField($inputs.residual, field: .residual)
+            }
             divider
-            currencyRow(icon: "calendar", label: "Monthly", value: $inputs.monthly, field: .monthly)
+            row(.monthly, icon: "calendar", label: "Monthly",
+                summary: currencyFormat(inputs.monthly)) {
+                currencyField($inputs.monthly, field: .monthly)
+            }
             divider
-            percentRow(icon: "percent", label: "Tax", value: $inputs.taxPercent, field: .tax)
+            row(.mileage, icon: "speedometer", label: "Mileage",
+                summary: "\(inputs.mileagePerYear.formatted()) / yr") {
+                Picker("", selection: $inputs.mileagePerYear) {
+                    ForEach([5_000, 7_500, 10_000, 12_000, 15_000, 18_000, 20_000], id: \.self) { m in
+                        Text("\(m.formatted()) / yr").tag(m)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .frame(height: 110)
+            }
+            divider
+            row(.tax, icon: "percent", label: "Tax",
+                summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%") {
+                percentField($inputs.taxPercent, field: .tax)
+            }
         }
         .background(cardBackground)
+    }
+
+    @ViewBuilder
+    private func row<Content: View>(
+        _ field: Field, icon: String, label: String, summary: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        let isOpen = expanded.contains(field)
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.smooth(duration: 0.28)) {
+                    if isOpen { expanded.remove(field) } else { expanded.insert(field) }
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: icon)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.tint)
+                        .frame(width: 24)
+                    Text(label).font(.body).foregroundStyle(.primary)
+                    Spacer()
+                    Text(summary)
+                        .font(.body)
+                        .foregroundStyle(isOpen ? .secondary : .primary)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isOpen {
+                content()
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 14)
+                    .padding(.top, 2)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+
+    private func currencyField(_ value: Binding<Double>, field: Field) -> some View {
+        TextField("", value: value, format: .currency(code: Locale.current.currency?.identifier ?? "USD").precision(.fractionLength(0)))
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.leading)
+            .monospacedDigit()
+            .font(.title3.weight(.semibold))
+            .focused($focused, equals: field)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color(.tertiarySystemGroupedBackground))
+            )
+    }
+
+    private func percentField(_ value: Binding<Double>, field: Field) -> some View {
+        HStack {
+            TextField("", value: value, format: .number.precision(.fractionLength(0...2)))
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.leading)
+                .monospacedDigit()
+                .font(.title3.weight(.semibold))
+                .focused($focused, equals: field)
+            Text("%").foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color(.tertiarySystemGroupedBackground))
+        )
     }
 
     private var cardBackground: some View {
@@ -167,68 +387,257 @@ struct ContentView: View {
             .padding(.leading, 52)
     }
 
-    private func currencyRow(icon: String, label: String, value: Binding<Double>, field: Field) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
+    // MARK: - Actions
+
+    private var actionButtons: some View {
+        VStack(spacing: 10) {
+            Button {
+                handleCalculateTap()
+            } label: {
+                HStack(spacing: 8) {
+                    if isCalculating {
+                        ProgressView().tint(.white)
+                    }
+                    Text(isCalculating ? "Calculating…" : "Calculate Payment")
+                        .font(.body.weight(.semibold))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .foregroundStyle(.white)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(canCalculate ? Color.accentColor : Color.gray.opacity(0.4))
+                )
+            }
+            .disabled(!canCalculate || isCalculating)
+            .buttonStyle(.plain)
+
+            Button {
+                saveName = ""
+                showSaveSheet = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "bookmark.fill")
+                    Text("Save Payment")
+                }
                 .font(.body.weight(.medium))
-                .foregroundStyle(.tint)
-                .frame(width: 24)
-            Text(label).font(.body)
-            Spacer()
-            TextField("", value: value, format: .currency(code: Locale.current.currency?.identifier ?? "USD").precision(.fractionLength(0)))
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .focused($focused, equals: field)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(Color.accentColor)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.12))
+                )
+            }
+            .disabled(!calculated || !canCalculate)
+            .opacity((!calculated || !canCalculate) ? 0.5 : 1)
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
     }
 
-    private func percentRow(icon: String, label: String, value: Binding<Double>, field: Field) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.body.weight(.medium))
-                .foregroundStyle(.tint)
-                .frame(width: 24)
-            Text(label).font(.body)
-            Spacer()
-            TextField("", value: value, format: .number.precision(.fractionLength(0...2)))
-                .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .focused($focused, equals: field)
-                .frame(maxWidth: 80)
-            Text("%").foregroundStyle(.secondary).monospacedDigit()
+    private func handleCalculateTap() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        focused = nil
+        if subStore.isSubscribed {
+            runCalculate()
+        } else {
+            showPaywall = true
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
     }
 
-    private var termRow: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "clock.fill")
-                .font(.body.weight(.medium))
-                .foregroundStyle(.tint)
-                .frame(width: 24)
-            Text("Term").font(.body)
-            Spacer()
-            Picker("", selection: $inputs.termMonths) {
-                ForEach([24, 27, 30, 33, 36, 39, 42, 48], id: \.self) { m in
-                    Text("\(m) mo").tag(m)
+    private func runCalculate() {
+        isCalculating = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(800))
+            await MainActor.run {
+                isCalculating = false
+                withAnimation(.smooth(duration: 0.4)) { calculated = true }
+                if canCalculate {
+                    confettiTrigger += 1
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
                 }
             }
-            .pickerStyle(.menu)
-            .tint(.primary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+    }
+
+    // MARK: - Saved section
+
+    private var savedSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Saved")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .tracking(1.0)
+                Spacer()
+                Button("See all") { showSavedSheet = true }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.tint)
+            }
+            .padding(.horizontal, 4)
+            .padding(.top, 8)
+
+            VStack(spacing: 0) {
+                let topThree = Array(savedStore.leases.prefix(3))
+                ForEach(topThree) { lease in
+                    savedRow(lease)
+                    if lease.id != topThree.last?.id {
+                        divider
+                    }
+                }
+            }
+            .background(cardBackground)
+        }
+    }
+
+    private func savedRow(_ lease: SavedLease) -> some View {
+        let r = LeaseCalculator.compute(lease.inputs)
+        return Button {
+            inputs = lease.inputs
+            withAnimation { calculated = true }
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lease.name).font(.body).foregroundStyle(.primary).lineLimit(1)
+                    Text(currencyFormat(lease.inputs.monthly) + " / mo")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Spacer()
+                if let apr = r.apr {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(percentFormat(apr / 100))
+                            .font(.body.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(aprGradient(apr))
+                        if let cpm = r.costPerMile {
+                            Text(currencyFormatPrecise(cpm) + " / mi")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                    }
+                }
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Sheets
+
+    private var saveSheet: some View {
+        VStack(spacing: 16) {
+            HStack {
+                Spacer()
+                Text("Save this lease").font(.headline)
+                Spacer()
+            }
+            .padding(.top, 24)
+
+            TextField("Name (e.g. Porsche Dealer A)", text: $saveName)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color(.tertiarySystemGroupedBackground))
+                )
+                .padding(.horizontal, 20)
+
+            Button {
+                let name = saveName.trimmingCharacters(in: .whitespaces)
+                guard !name.isEmpty else { return }
+                savedStore.save(SavedLease(name: name, inputs: inputs))
+                showSaveSheet = false
+            } label: {
+                Text("Save")
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .foregroundStyle(.white)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(saveName.trimmingCharacters(in: .whitespaces).isEmpty
+                                  ? Color.gray.opacity(0.4) : Color.accentColor)
+                    )
+            }
+            .disabled(saveName.trimmingCharacters(in: .whitespaces).isEmpty)
+            .buttonStyle(.plain)
+            .padding(.horizontal, 20)
+
+            Spacer()
+        }
+    }
+
+    private var savedListSheet: some View {
+        NavigationStack {
+            Group {
+                if savedStore.leases.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "bookmark")
+                            .font(.system(size: 44, weight: .light))
+                            .foregroundStyle(.secondary)
+                        Text("No saved leases yet")
+                            .font(.headline)
+                        Text("Save a calculation to compare dealer offers.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(savedStore.leases) { lease in
+                            Button {
+                                inputs = lease.inputs
+                                withAnimation { calculated = true }
+                                showSavedSheet = false
+                            } label: {
+                                savedRow(lease).padding(.vertical, 4)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .onDelete { idx in
+                            idx.map { savedStore.leases[$0] }.forEach(savedStore.remove)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Saved Leases")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { showSavedSheet = false }
+                }
+            }
+        }
+    }
+
+    // MARK: - Share
+
+    @MainActor
+    private func renderShareImage() -> UIImage? {
+        let view = ShareCardView(inputs: inputs, result: result)
+            .frame(width: 380)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 3
+        return renderer.uiImage
     }
 
     // MARK: - Formatters
 
     private func currencyFormat(_ value: Double) -> String {
         value.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD").precision(.fractionLength(0)))
+    }
+
+    private func currencyFormatPrecise(_ value: Double) -> String {
+        value.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD").precision(.fractionLength(2)))
     }
 
     private func percentFormat(_ value: Double) -> String {
@@ -270,6 +679,103 @@ struct ContentView: View {
             UserDefaults.standard.set(data, forKey: storeKey)
         }
     }
+}
+
+// MARK: - Share card
+
+private struct ShareCardView: View {
+    let inputs: LeaseInputs
+    let result: LeaseResult
+
+    var body: some View {
+        VStack(spacing: 18) {
+            HStack(spacing: 8) {
+                Image(systemName: "car.side.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.accentColor)
+                Text("Lease Calculator: True APR")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            if let apr = result.apr, let cpm = result.costPerMile {
+                HStack(spacing: 0) {
+                    column("REAL APR", percentString(apr / 100), color: .orange)
+                    Divider().frame(height: 56)
+                    column("COST / MILE", currencyString(cpm, fraction: 2), color: .primary)
+                }
+                Divider()
+                HStack(spacing: 18) {
+                    miniRow("Price", currencyString(inputs.price, fraction: 0))
+                    miniRow("Monthly", currencyString(inputs.monthly, fraction: 0))
+                    miniRow("Term", "\(inputs.termMonths) mo")
+                }
+                HStack(spacing: 18) {
+                    miniRow("Total", currencyString(result.totalCost, fraction: 0))
+                    miniRow("Interest", currencyString(result.totalInterest, fraction: 0))
+                }
+            }
+            Text("leaseapr.app")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .padding(28)
+        .background(
+            LinearGradient(
+                colors: [Color(red: 0.97, green: 0.99, blue: 0.97), Color(red: 0.92, green: 0.96, blue: 0.93)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    private func column(_ label: String, _ value: String, color: Color) -> some View {
+        VStack(spacing: 6) {
+            Text(label)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .tracking(1.0)
+            Text(value)
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(color)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func miniRow(_ label: String, _ value: String) -> some View {
+        VStack(spacing: 2) {
+            Text(label.uppercased())
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .tracking(0.6)
+            Text(value)
+                .font(.footnote.weight(.semibold))
+                .monospacedDigit()
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func currencyString(_ value: Double, fraction: Int) -> String {
+        value.formatted(.currency(code: Locale.current.currency?.identifier ?? "USD").precision(.fractionLength(fraction)))
+    }
+
+    private func percentString(_ value: Double) -> String {
+        value.formatted(.percent.precision(.fractionLength(2)))
+    }
+}
+
+// MARK: - Share sheet wrapper
+
+private struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 #Preview {

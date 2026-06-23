@@ -10,12 +10,18 @@
 		7F8BB7E5E71BB072118AAFE2 /* Lease.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864C7F979FE73A5DA77CCF5F /* Lease.swift */; };
 		969E9E5CFB9A3E3998021064 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 63E46EF40B5EE0DAD262EB85 /* Localizable.xcstrings */; };
 		9CCAD9E5370C17A18E89B7DA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8760B7082C6289149D2EF331 /* ContentView.swift */; };
+		B99A9A987318DB456FB03D25 /* Subscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D5251677D96575199A9190 /* Subscription.swift */; };
 		C2D893EED4A427284FC14DFA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 90F97186E5E61C00C91D795E /* Assets.xcassets */; };
 		D3E551ECF60743F3108A6CB1 /* LeaseAPRApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C56C20FB4CBD8B1F456817 /* LeaseAPRApp.swift */; };
+		E1DEE04473071C8A0C8DE1BA /* ConfettiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B58CF17EF2C5E4C918C037 /* ConfettiView.swift */; };
+		E7BDD921AB8C425CB749409C /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E6502383B9F323DC926B8D /* PaywallView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		11E6502383B9F323DC926B8D /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		11ED5E2E3E8272A1C481FD5F /* LeaseAPR.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LeaseAPR.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		20B58CF17EF2C5E4C918C037 /* ConfettiView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfettiView.swift; sourceTree = "<group>"; };
+		43D5251677D96575199A9190 /* Subscription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Subscription.swift; sourceTree = "<group>"; };
 		63E46EF40B5EE0DAD262EB85 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		864C7F979FE73A5DA77CCF5F /* Lease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lease.swift; sourceTree = "<group>"; };
 		8760B7082C6289149D2EF331 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -44,10 +50,13 @@
 			isa = PBXGroup;
 			children = (
 				90F97186E5E61C00C91D795E /* Assets.xcassets */,
+				20B58CF17EF2C5E4C918C037 /* ConfettiView.swift */,
 				8760B7082C6289149D2EF331 /* ContentView.swift */,
 				864C7F979FE73A5DA77CCF5F /* Lease.swift */,
 				F6C56C20FB4CBD8B1F456817 /* LeaseAPRApp.swift */,
 				63E46EF40B5EE0DAD262EB85 /* Localizable.xcstrings */,
+				11E6502383B9F323DC926B8D /* PaywallView.swift */,
+				43D5251677D96575199A9190 /* Subscription.swift */,
 			);
 			path = LeaseAPR;
 			sourceTree = "<group>";
@@ -123,9 +132,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E1DEE04473071C8A0C8DE1BA /* ConfettiView.swift in Sources */,
 				9CCAD9E5370C17A18E89B7DA /* ContentView.swift in Sources */,
 				7F8BB7E5E71BB072118AAFE2 /* Lease.swift in Sources */,
 				D3E551ECF60743F3108A6CB1 /* LeaseAPRApp.swift in Sources */,
+				E7BDD921AB8C425CB749409C /* PaywallView.swift in Sources */,
+				B99A9A987318DB456FB03D25 /* Subscription.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

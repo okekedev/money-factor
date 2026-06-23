@@ -1,0 +1,47 @@
+{
+  "identifier" : "LeaseAPR",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : {
+    "_applicationInternalID" : "0",
+    "_developerTeamID" : "TUG3BHLSM4",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21563412",
+      "localizations" : [],
+      "name" : "LeaseAPR Plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "2.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "21563413",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited real APR calculations on any lease.",
+              "displayName" : "LeaseAPR Plus",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.christianokeke.LeaseAPR.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Monthly",
+          "subscriptionGroupID" : "21563412",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
