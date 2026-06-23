@@ -2,7 +2,7 @@ name: LeaseAPR
 options:
   bundleIdPrefix: com.christianokeke
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
   developmentLanguage: en
   createIntermediateGroups: true
 

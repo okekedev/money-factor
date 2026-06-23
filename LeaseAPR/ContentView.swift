@@ -9,50 +9,78 @@ struct ContentView: View {
     private var result: LeaseResult { LeaseCalculator.compute(inputs) }
 
     var body: some View {
-        NavigationStack {
+        ZStack {
+            backgroundLayer
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 20) {
                     resultCard
                     inputCard
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
                 .padding(.bottom, 32)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("LeaseAPR")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .keyboard) {
-                    HStack {
-                        Spacer()
-                        Button("Done") { focused = nil }
-                    }
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .toolbar {
+            ToolbarItem(placement: .keyboard) {
+                HStack {
+                    Spacer()
+                    Button("Done") { focused = nil }
                 }
             }
         }
         .onChange(of: inputs) { _, new in Self.save(new) }
     }
 
+    // MARK: - Background
+
+    private var backgroundLayer: some View {
+        MeshGradient(
+            width: 3, height: 3,
+            points: [
+                [0.0, 0.0], [0.5, 0.0], [1.0, 0.0],
+                [0.0, 0.5], [0.5, 0.5], [1.0, 0.5],
+                [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]
+            ],
+            colors: [
+                Color(red: 0.95, green: 0.97, blue: 0.95),
+                Color(red: 0.93, green: 0.96, blue: 0.94),
+                Color(red: 0.95, green: 0.97, blue: 0.95),
+                Color(red: 0.92, green: 0.95, blue: 0.93),
+                Color(red: 0.96, green: 0.98, blue: 0.96),
+                Color(red: 0.93, green: 0.96, blue: 0.94),
+                Color(red: 0.94, green: 0.96, blue: 0.94),
+                Color(red: 0.93, green: 0.95, blue: 0.93),
+                Color(red: 0.95, green: 0.97, blue: 0.95)
+            ]
+        )
+        .ignoresSafeArea()
+    }
+
     // MARK: - Result
 
     private var resultCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
+            carHero
+                .padding(.top, 4)
+
             Text("Real APR")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
-                .tracking(1.2)
+                .tracking(1.4)
 
             Group {
                 if let apr = result.apr {
                     Text(percentFormat(apr / 100))
-                        .font(.system(size: 64, weight: .bold, design: .rounded))
+                        .font(.system(size: 68, weight: .bold, design: .rounded))
                         .contentTransition(.numericText())
                         .monospacedDigit()
-                        .foregroundStyle(aprColor(apr))
+                        .foregroundStyle(aprGradient(apr))
                 } else {
                     Text("—")
-                        .font(.system(size: 64, weight: .bold, design: .rounded))
+                        .font(.system(size: 68, weight: .bold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -69,16 +97,27 @@ struct ContentView: View {
                     Divider().frame(height: 32)
                     metric("Interest", currencyFormat(result.totalInterest))
                 }
-                .padding(.top, 4)
+                .padding(.top, 2)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
+        .padding(.vertical, 22)
         .padding(.horizontal, 20)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .background(cardBackground)
+    }
+
+    private var carHero: some View {
+        Image(systemName: "car.side.fill")
+            .font(.system(size: 56, weight: .light))
+            .foregroundStyle(
+                .linearGradient(
+                    colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .symbolEffect(.breathe.plain, options: .repeating)
+            .shadow(color: Color.accentColor.opacity(0.3), radius: 16, y: 6)
     }
 
     private func metric(_ label: String, _ value: String) -> some View {
@@ -111,15 +150,19 @@ struct ContentView: View {
             divider
             percentRow(icon: "percent", label: "Tax", value: $inputs.taxPercent, field: .tax)
         }
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .background(cardBackground)
+    }
+
+    private var cardBackground: some View {
+        RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .fill(Color(.secondarySystemGroupedBackground))
+            .shadow(color: Color.black.opacity(0.04), radius: 18, y: 6)
+            .shadow(color: Color.black.opacity(0.03), radius: 2, y: 1)
     }
 
     private var divider: some View {
         Rectangle()
-            .fill(Color(.separator))
+            .fill(Color(.separator).opacity(0.5))
             .frame(height: 0.5)
             .padding(.leading, 52)
     }
@@ -192,13 +235,14 @@ struct ContentView: View {
         value.formatted(.percent.precision(.fractionLength(2)))
     }
 
-    private func aprColor(_ apr: Double) -> Color {
-        switch apr {
-        case ..<5: .green
-        case 5..<8: .primary
-        case 8..<12: .orange
-        default: .red
+    private func aprGradient(_ apr: Double) -> LinearGradient {
+        let colors: [Color] = switch apr {
+        case ..<5: [.green, Color(red: 0.0, green: 0.55, blue: 0.35)]
+        case 5..<8: [.primary, .primary.opacity(0.75)]
+        case 8..<12: [.orange, Color(red: 0.85, green: 0.4, blue: 0.1)]
+        default: [.red, Color(red: 0.7, green: 0.1, blue: 0.1)]
         }
+        return LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     private func warningText(_ w: LeaseResult.Warning) -> String {
