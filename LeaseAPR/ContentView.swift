@@ -3,8 +3,6 @@ import SwiftUI
 struct ContentView: View {
     @State private var inputs: LeaseInputs = Self.loadOrDefault()
     @State private var expanded: Set<Field> = [.price]
-    @State private var calculated: Bool = false
-    @State private var isCalculating: Bool = false
     @State private var confettiTrigger: Int = 0
     @State private var showPaywall: Bool = false
     @State private var showSaveSheet: Bool = false
@@ -16,11 +14,11 @@ struct ContentView: View {
     @State private var subStore = SubscriptionStore()
 
     enum Field: String, Hashable, CaseIterable {
-        case price, down, tradeIn, term, residual, monthly, mileage, tax
+        case price, down, tradeIn, term, residual, monthly, apr, mileage, tax
     }
 
-    private var result: LeaseResult { LeaseCalculator.compute(inputs) }
-    private var canCalculate: Bool { result.apr != nil }
+    private var result: LeaseResult { LeaseCalculator.summarize(inputs) }
+    private var validInputs: Bool { result.warning == nil }
 
     var body: some View {
         NavigationStack {
@@ -30,7 +28,7 @@ struct ContentView: View {
                     VStack(spacing: 18) {
                         resultCard
                         inputCard
-                        actionButtons
+                        saveButton
                         if !savedStore.leases.isEmpty {
                             savedSection
                         }
@@ -63,11 +61,8 @@ struct ContentView: View {
                 }
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView(onSubscribed: { runCalculate() })
+                PaywallView()
                     .environment(subStore)
-            }
-            .task {
-                await subStore.load()
             }
             .sheet(isPresented: $showSaveSheet) {
                 saveSheet
@@ -83,11 +78,60 @@ struct ContentView: View {
                         .presentationDetents([.medium, .large])
                 }
             }
+            .task {
+                await subStore.load()
+            }
             .onChange(of: inputs) { _, new in
                 Self.save(new)
-                if calculated { calculated = false }
+            }
+            .onChange(of: subStore.isSubscribed) { wasSubscribed, isSubscribed in
+                if !wasSubscribed && isSubscribed {
+                    confettiTrigger += 1
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
             }
         }
+    }
+
+    // MARK: - Bindings (live recompute)
+
+    /// User-edited Monthly → derive new APR.
+    private var bindMonthly: Binding<Double> {
+        Binding(
+            get: { inputs.monthly },
+            set: { newMonthly in
+                inputs.monthly = newMonthly
+                if let newAPR = LeaseCalculator.aprFromMonthly(inputs) {
+                    inputs.apr = newAPR
+                }
+            }
+        )
+    }
+
+    /// User-edited APR → derive new Monthly.
+    private var bindAPR: Binding<Double> {
+        Binding(
+            get: { inputs.apr },
+            set: { newAPR in
+                inputs.apr = newAPR
+                if let newMonthly = LeaseCalculator.monthlyFromAPR(inputs) {
+                    inputs.monthly = newMonthly
+                }
+            }
+        )
+    }
+
+    /// User-edited anything-else → derive new Monthly, APR stays anchored.
+    private func bindOther<V>(_ kp: WritableKeyPath<LeaseInputs, V>) -> Binding<V> {
+        Binding(
+            get: { inputs[keyPath: kp] },
+            set: { newValue in
+                inputs[keyPath: kp] = newValue
+                if let newMonthly = LeaseCalculator.monthlyFromAPR(inputs) {
+                    inputs.monthly = newMonthly
+                }
+            }
+        )
     }
 
     // MARK: - Background
@@ -125,7 +169,7 @@ struct ContentView: View {
                 Spacer()
             }
             .overlay(alignment: .trailing) {
-                if calculated && canCalculate {
+                if subStore.isSubscribed && validInputs {
                     Button { showShareSheet = true } label: {
                         Image(systemName: "square.and.arrow.up")
                             .font(.body.weight(.medium))
@@ -136,45 +180,29 @@ struct ContentView: View {
                 }
             }
 
-            if isCalculating {
-                VStack(spacing: 10) {
-                    ProgressView()
-                        .controlSize(.large)
-                        .tint(Color.accentColor)
-                    Text("Calculating…")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(height: 100)
-            } else if calculated, let apr = result.apr, let cpm = result.costPerMile {
-                heroMetrics(apr: apr, costPerMile: cpm)
+            heroMetrics
+            if let cpm = result.costPerMile, validInputs {
                 Divider().padding(.horizontal, 32)
                 HStack(spacing: 24) {
                     miniMetric("Total", currencyFormat(result.totalCost))
                     Divider().frame(height: 28)
                     miniMetric("Interest", currencyFormat(result.totalInterest))
+                    Divider().frame(height: 28)
+                    miniMetric("Cost / mi", currencyFormatPrecise(cpm))
                 }
-                .transition(.opacity.combined(with: .scale(scale: 0.95)))
-            } else if let warning = result.warning, calculated {
+            } else if let warning = result.warning {
                 Label(warningText(warning), systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote)
                     .foregroundStyle(.orange)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
-                    .padding(.vertical, 12)
-            } else {
-                Text("Enter your lease details")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, 18)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 22)
         .padding(.horizontal, 20)
         .background(cardBackground)
-        .animation(.smooth(duration: 0.35), value: calculated)
-        .animation(.smooth(duration: 0.25), value: isCalculating)
+        .animation(.smooth(duration: 0.35), value: subStore.isSubscribed)
     }
 
     private var carHero: some View {
@@ -191,41 +219,34 @@ struct ContentView: View {
             .shadow(color: Color.accentColor.opacity(0.3), radius: 16, y: 6)
     }
 
-    private func heroMetrics(apr: Double, costPerMile: Double) -> some View {
-        HStack(spacing: 0) {
-            metricColumn(
-                label: "Real APR",
-                value: percentFormat(apr / 100),
-                gradient: aprGradient(apr)
-            )
-            Divider().frame(height: 64)
-            metricColumn(
-                label: "Cost / Mile",
-                value: currencyFormatPrecise(costPerMile),
-                gradient: LinearGradient(
-                    colors: [.primary, .primary.opacity(0.7)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-        }
-    }
-
-    private func metricColumn(label: String, value: String, gradient: LinearGradient) -> some View {
+    @ViewBuilder
+    private var heroMetrics: some View {
         VStack(spacing: 6) {
-            Text(label.uppercased())
+            Text("REAL APR")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .tracking(1.0)
-            Text(value)
-                .font(.system(size: 36, weight: .bold, design: .rounded))
-                .contentTransition(.numericText())
-                .monospacedDigit()
-                .foregroundStyle(gradient)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
+                .tracking(1.2)
+            if subStore.isSubscribed {
+                Text(percentFormat(inputs.apr / 100))
+                    .font(.system(size: 68, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                    .monospacedDigit()
+                    .foregroundStyle(aprGradient(inputs.apr))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+            } else {
+                Button { showPaywall = true } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 32, weight: .semibold))
+                        Text("Tap to Unlock")
+                            .font(.system(size: 28, weight: .semibold, design: .rounded))
+                    }
+                    .foregroundStyle(Color.accentColor)
+                }
+                .buttonStyle(.plain)
+            }
         }
-        .frame(maxWidth: .infinity)
     }
 
     private func miniMetric(_ label: String, _ value: String) -> some View {
@@ -237,7 +258,10 @@ struct ContentView: View {
             Text(value)
                 .font(.callout.weight(.semibold))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Inputs
@@ -246,22 +270,22 @@ struct ContentView: View {
         VStack(spacing: 0) {
             row(.price, icon: "tag.fill", label: "Price",
                 summary: currencyFormat(inputs.price)) {
-                currencyField($inputs.price, field: .price)
+                currencyField(bindOther(\.price), field: .price)
             }
             divider
             row(.down, icon: "dollarsign.circle.fill", label: "Down",
                 summary: currencyFormat(inputs.down)) {
-                currencyField($inputs.down, field: .down)
+                currencyField(bindOther(\.down), field: .down)
             }
             divider
             row(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
                 summary: currencyFormat(inputs.tradeIn)) {
-                currencyField($inputs.tradeIn, field: .tradeIn)
+                currencyField(bindOther(\.tradeIn), field: .tradeIn)
             }
             divider
             row(.term, icon: "clock.fill", label: "Term",
                 summary: "\(inputs.termMonths) mo") {
-                Picker("", selection: $inputs.termMonths) {
+                Picker("", selection: bindOther(\.termMonths)) {
                     ForEach([24, 27, 30, 33, 36, 39, 42, 48], id: \.self) { m in
                         Text("\(m) months").tag(m)
                     }
@@ -272,17 +296,19 @@ struct ContentView: View {
             divider
             row(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
                 summary: currencyFormat(inputs.residual)) {
-                currencyField($inputs.residual, field: .residual)
+                currencyField(bindOther(\.residual), field: .residual)
             }
             divider
             row(.monthly, icon: "calendar", label: "Monthly",
                 summary: currencyFormat(inputs.monthly)) {
-                currencyField($inputs.monthly, field: .monthly)
+                currencyField(bindMonthly, field: .monthly)
             }
+            divider
+            aprRow
             divider
             row(.mileage, icon: "speedometer", label: "Mileage",
                 summary: "\(inputs.mileagePerYear.formatted()) / yr") {
-                Picker("", selection: $inputs.mileagePerYear) {
+                Picker("", selection: bindOther(\.mileagePerYear)) {
                     ForEach([5_000, 7_500, 10_000, 12_000, 15_000, 18_000, 20_000], id: \.self) { m in
                         Text("\(m.formatted()) / yr").tag(m)
                     }
@@ -293,10 +319,60 @@ struct ContentView: View {
             divider
             row(.tax, icon: "percent", label: "Tax",
                 summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%") {
-                percentField($inputs.taxPercent, field: .tax)
+                percentField(bindOther(\.taxPercent), field: .tax)
             }
         }
         .background(cardBackground)
+    }
+
+    @ViewBuilder
+    private var aprRow: some View {
+        let isOpen = expanded.contains(.apr)
+        VStack(spacing: 0) {
+            Button {
+                if subStore.isSubscribed {
+                    withAnimation(.smooth(duration: 0.28)) {
+                        if isOpen { expanded.remove(.apr) } else { expanded.insert(.apr) }
+                    }
+                } else {
+                    showPaywall = true
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: subStore.isSubscribed ? "percent" : "lock.fill")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.tint)
+                        .frame(width: 24)
+                    Text("APR").font(.body).foregroundStyle(.primary)
+                    Spacer()
+                    Group {
+                        if subStore.isSubscribed {
+                            Text("\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%")
+                        } else {
+                            Text("Locked").foregroundStyle(.secondary)
+                        }
+                    }
+                    .font(.body)
+                    .monospacedDigit()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(isOpen && subStore.isSubscribed ? 90 : 0))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isOpen && subStore.isSubscribed {
+                percentField(bindAPR, field: .apr)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 14)
+                    .padding(.top, 2)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
     }
 
     @ViewBuilder
@@ -390,77 +466,28 @@ struct ContentView: View {
             .padding(.leading, 52)
     }
 
-    // MARK: - Actions
+    // MARK: - Save button
 
-    private var actionButtons: some View {
-        VStack(spacing: 10) {
-            Button {
-                handleCalculateTap()
-            } label: {
-                HStack(spacing: 8) {
-                    if isCalculating {
-                        ProgressView().tint(.white)
-                    }
-                    Text(isCalculating ? "Calculating…" : "Calculate Payment")
-                        .font(.body.weight(.semibold))
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .foregroundStyle(.white)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(canCalculate ? Color.accentColor : Color.gray.opacity(0.4))
-                )
+    private var saveButton: some View {
+        Button {
+            saveName = ""
+            showSaveSheet = true
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "bookmark.fill")
+                Text("Save Payment")
             }
-            .disabled(!canCalculate || isCalculating)
-            .buttonStyle(.plain)
-
-            Button {
-                saveName = ""
-                showSaveSheet = true
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "bookmark.fill")
-                    Text("Save Payment")
-                }
-                .font(.body.weight(.medium))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .foregroundStyle(Color.accentColor)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.accentColor.opacity(0.12))
-                )
-            }
-            .disabled(!calculated || !canCalculate)
-            .opacity((!calculated || !canCalculate) ? 0.5 : 1)
-            .buttonStyle(.plain)
+            .font(.body.weight(.semibold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .foregroundStyle(.white)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(validInputs ? Color.accentColor : Color.gray.opacity(0.4))
+            )
         }
-    }
-
-    private func handleCalculateTap() {
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        focused = nil
-        if subStore.isSubscribed {
-            runCalculate()
-        } else {
-            showPaywall = true
-        }
-    }
-
-    private func runCalculate() {
-        isCalculating = true
-        Task {
-            try? await Task.sleep(for: .milliseconds(800))
-            await MainActor.run {
-                isCalculating = false
-                withAnimation(.smooth(duration: 0.4)) { calculated = true }
-                if canCalculate {
-                    confettiTrigger += 1
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                }
-            }
-        }
+        .disabled(!validInputs)
+        .buttonStyle(.plain)
     }
 
     // MARK: - Saved section
@@ -495,10 +522,9 @@ struct ContentView: View {
     }
 
     private func savedRow(_ lease: SavedLease) -> some View {
-        let r = LeaseCalculator.compute(lease.inputs)
+        let r = LeaseCalculator.summarize(lease.inputs)
         return Button {
             inputs = lease.inputs
-            withAnimation { calculated = true }
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -509,18 +535,16 @@ struct ContentView: View {
                         .monospacedDigit()
                 }
                 Spacer()
-                if let apr = r.apr {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(percentFormat(apr / 100))
-                            .font(.body.weight(.semibold))
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(percentFormat(lease.inputs.apr / 100))
+                        .font(.body.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(aprGradient(lease.inputs.apr))
+                    if let cpm = r.costPerMile {
+                        Text(currencyFormatPrecise(cpm) + " / mi")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                             .monospacedDigit()
-                            .foregroundStyle(aprGradient(apr))
-                        if let cpm = r.costPerMile {
-                            Text(currencyFormatPrecise(cpm) + " / mi")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
-                        }
                     }
                 }
                 Image(systemName: "chevron.right")
@@ -599,7 +623,6 @@ struct ContentView: View {
                         ForEach(savedStore.leases) { lease in
                             Button {
                                 inputs = lease.inputs
-                                withAnimation { calculated = true }
                                 showSavedSheet = false
                             } label: {
                                 savedRow(lease).padding(.vertical, 4)
@@ -700,22 +723,20 @@ private struct ShareCardView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            if let apr = result.apr, let cpm = result.costPerMile {
-                HStack(spacing: 0) {
-                    column("REAL APR", percentString(apr / 100), color: .orange)
-                    Divider().frame(height: 56)
-                    column("COST / MILE", currencyString(cpm, fraction: 2), color: .primary)
-                }
-                Divider()
-                HStack(spacing: 18) {
-                    miniRow("Price", currencyString(inputs.price, fraction: 0))
-                    miniRow("Monthly", currencyString(inputs.monthly, fraction: 0))
-                    miniRow("Term", "\(inputs.termMonths) mo")
-                }
-                HStack(spacing: 18) {
-                    miniRow("Total", currencyString(result.totalCost, fraction: 0))
-                    miniRow("Interest", currencyString(result.totalInterest, fraction: 0))
-                }
+            HStack(spacing: 0) {
+                column("REAL APR", percentString(inputs.apr / 100), color: .orange)
+                Divider().frame(height: 56)
+                column("COST / MILE", currencyString(result.costPerMile ?? 0, fraction: 2), color: .primary)
+            }
+            Divider()
+            HStack(spacing: 18) {
+                miniRow("Price", currencyString(inputs.price, fraction: 0))
+                miniRow("Monthly", currencyString(inputs.monthly, fraction: 0))
+                miniRow("Term", "\(inputs.termMonths) mo")
+            }
+            HStack(spacing: 18) {
+                miniRow("Total", currencyString(result.totalCost, fraction: 0))
+                miniRow("Interest", currencyString(result.totalInterest, fraction: 0))
             }
             Text("leaseapr.app")
                 .font(.caption2)
