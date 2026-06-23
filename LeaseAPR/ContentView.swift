@@ -198,8 +198,11 @@ struct ContentView: View {
     }
 
     private var carMark: some View {
-        Image(systemName: "car.side.fill")
-            .font(.system(size: 32, weight: .light))
+        Image("CarMark")
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 44, height: 44)
             .foregroundStyle(
                 .linearGradient(
                     colors: [Color.accentColor, Color.accentColor.opacity(0.65)],
@@ -207,7 +210,6 @@ struct ContentView: View {
                     endPoint: .bottomTrailing
                 )
             )
-            .symbolEffect(.breathe.plain, options: .repeating)
     }
 
     @ViewBuilder
