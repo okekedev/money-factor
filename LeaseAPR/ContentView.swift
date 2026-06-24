@@ -353,7 +353,7 @@ struct ContentView: View {
                 divider
                 lockedRow(icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in")
             }
-            section(mode == .lease ? "Lease Terms" : "Loan Terms") {
+            section(mode == .lease ? "Lease Terms" : "Loan Estimates") {
                 lockedRow(icon: "clock.fill", label: "Term")
                 if mode == .lease {
                     divider
@@ -412,7 +412,7 @@ struct ContentView: View {
                 padRow(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
                        summary: currencyFormat(inputs.tradeIn), mode: .integer)
             }
-            section(mode == .lease ? "Lease Terms" : "Loan Terms") {
+            section(mode == .lease ? "Lease Terms" : "Loan Estimates") {
                 pickerRow(.term, icon: "clock.fill", label: "Term",
                           summary: "\(inputs.termMonths) mo")
                 if mode == .lease {
