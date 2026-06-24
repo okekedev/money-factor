@@ -456,9 +456,13 @@ struct ContentView: View {
                     content()
                 }
                 .background(cardBackground)
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .scale(scale: 0.98, anchor: .top)),
+                    removal: .opacity
+                ))
             }
         }
+        .clipped()
     }
 
     /// Row that opens the centered keypad editor.
