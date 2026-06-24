@@ -587,7 +587,10 @@ struct ContentView: View {
             default:
                 let mode = modeFor(field)
                 draftDisplay(mode: mode, field: field)
-                NumberPad(draft: $draft, mode: mode)
+                NumberPad(draft: $draft, mode: mode) {
+                    commitDraft()
+                    editingField = nil
+                }
             }
         }
         .padding(24)

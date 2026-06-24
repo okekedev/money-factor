@@ -3,6 +3,7 @@ import SwiftUI
 struct NumberPad: View {
     @Binding var draft: String
     let mode: Mode
+    var onCommit: (() -> Void)? = nil
 
     enum Mode { case integer, decimal }
 
@@ -11,7 +12,7 @@ struct NumberPad: View {
             [.digit("1"), .digit("2"), .digit("3")],
             [.digit("4"), .digit("5"), .digit("6")],
             [.digit("7"), .digit("8"), .digit("9")],
-            [mode == .decimal ? .dot : .blank, .digit("0"), .backspace]
+            [.ok, .digit("0"), .backspace]
         ]
     }
 
@@ -20,10 +21,14 @@ struct NumberPad: View {
         case dot
         case backspace
         case blank
+        case ok
     }
 
     var body: some View {
         VStack(spacing: 8) {
+            if mode == .decimal {
+                decimalRow
+            }
             ForEach(0..<keys.count, id: \.self) { row in
                 HStack(spacing: 8) {
                     ForEach(0..<keys[row].count, id: \.self) { col in
@@ -31,6 +36,26 @@ struct NumberPad: View {
                     }
                 }
             }
+        }
+    }
+
+    private var decimalRow: some View {
+        HStack(spacing: 8) {
+            Spacer()
+            Button {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                appendDot()
+            } label: {
+                Text(".")
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .frame(width: 80, height: 36)
+                    .foregroundStyle(.primary)
+                    .background(
+                        Capsule()
+                            .fill(Color(.tertiarySystemGroupedBackground))
+                    )
+            }
+            .buttonStyle(PressableButtonStyle())
         }
     }
 
@@ -45,7 +70,27 @@ struct NumberPad: View {
             padButton(systemImage: "delete.left.fill") { backspace() }
         case .blank:
             Color.clear.frame(maxWidth: .infinity).frame(height: 48)
+        case .ok:
+            okButton
         }
+    }
+
+    private var okButton: some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            onCommit?()
+        } label: {
+            Text("OK")
+                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .frame(maxWidth: .infinity)
+                .frame(height: 48)
+                .foregroundStyle(.white)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.accentColor)
+                )
+        }
+        .buttonStyle(PressableButtonStyle())
     }
 
     @ViewBuilder
