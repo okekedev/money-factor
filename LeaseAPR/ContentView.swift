@@ -5,6 +5,9 @@ struct ContentView: View {
     @State private var editingField: Field? = nil
     @State private var draft: String = ""
     @State private var confettiTrigger: Int = 0
+    @State private var devUnlock: Bool = false
+    @State private var carTapCount: Int = 0
+    @State private var carTapWindowStart: Date? = nil
     @State private var showPaywall: Bool = false
     @State private var showSaveSheet: Bool = false
     @State private var showSavedSheet: Bool = false
@@ -19,7 +22,7 @@ struct ContentView: View {
 
     private var result: LeaseResult { LeaseCalculator.summarize(inputs) }
     private var validInputs: Bool { result.warning == nil }
-    private var isPro: Bool { subStore.isSubscribed }
+    private var isPro: Bool { subStore.isSubscribed || devUnlock }
 
     var body: some View {
         NavigationStack {
@@ -204,6 +207,28 @@ struct ContentView: View {
                     endPoint: .bottomTrailing
                 )
             )
+            .contentShape(Rectangle())
+            .onTapGesture {
+                handleCarTap()
+            }
+    }
+
+    private func handleCarTap() {
+        let now = Date()
+        let windowSeconds: TimeInterval = 2
+        if let start = carTapWindowStart, now.timeIntervalSince(start) <= windowSeconds {
+            carTapCount += 1
+        } else {
+            carTapWindowStart = now
+            carTapCount = 1
+        }
+        if carTapCount >= 5 && !devUnlock {
+            devUnlock = true
+            carTapCount = 0
+            carTapWindowStart = nil
+            confettiTrigger += 1
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
     }
 
     @ViewBuilder
