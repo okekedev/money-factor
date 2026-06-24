@@ -334,27 +334,31 @@ struct ContentView: View {
     }
 
     private var freeInputCard: some View {
-        VStack(spacing: 0) {
-            padRow(.price, icon: "tag.fill", label: "Price",
-                   summary: currencyFormat(inputs.price), mode: .integer)
-            divider
-            lockedRow(icon: "dollarsign.circle.fill", label: "Down")
-            divider
-            lockedRow(icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in")
-            divider
-            lockedRow(icon: "clock.fill", label: "Term")
-            divider
-            lockedRow(icon: "chart.line.downtrend.xyaxis", label: "Residual")
-            divider
-            lockedRow(icon: "calendar", label: "Monthly")
-            divider
-            lockedRow(icon: "percent", label: "APR")
-            divider
-            lockedRow(icon: "speedometer", label: "Mileage")
-            divider
-            lockedRow(icon: "dollarsign.circle", label: "Tax")
+        VStack(spacing: 16) {
+            section("Vehicle") {
+                padRow(.price, icon: "tag.fill", label: "Price",
+                       summary: currencyFormat(inputs.price), mode: .integer)
+            }
+            section("Initial Equity") {
+                lockedRow(icon: "dollarsign.circle.fill", label: "Down")
+                divider
+                lockedRow(icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in")
+            }
+            section("Lease Terms") {
+                lockedRow(icon: "clock.fill", label: "Term")
+                divider
+                lockedRow(icon: "chart.line.downtrend.xyaxis", label: "Residual")
+                divider
+                lockedRow(icon: "speedometer", label: "Mileage")
+            }
+            section("Payment") {
+                lockedRow(icon: "calendar", label: "Monthly")
+                divider
+                lockedRow(icon: "percent", label: "APR")
+                divider
+                lockedRow(icon: "dollarsign.circle", label: "Tax")
+            }
         }
-        .background(cardBackground)
     }
 
     private func lockedRow(icon: String, label: String) -> some View {
@@ -385,38 +389,57 @@ struct ContentView: View {
     }
 
     private var proInputCard: some View {
-        VStack(spacing: 0) {
-            padRow(.price, icon: "tag.fill", label: "Price",
-                   summary: currencyFormat(inputs.price), mode: .integer)
-            divider
-            padRow(.down, icon: "dollarsign.circle.fill", label: "Down",
-                   summary: currencyFormat(inputs.down), mode: .integer)
-            divider
-            padRow(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
-                   summary: currencyFormat(inputs.tradeIn), mode: .integer)
-            divider
-            pickerRow(.term, icon: "clock.fill", label: "Term",
-                      summary: "\(inputs.termMonths) mo")
-            divider
-            padRow(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
-                   summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
-                   mode: .decimal)
-            divider
-            padRow(.monthly, icon: "calendar", label: "Monthly",
-                   summary: currencyFormat(inputs.monthly), mode: .integer)
-            divider
-            padRow(.apr, icon: "percent", label: "APR",
-                   summary: "\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%",
-                   mode: .decimal)
-            divider
-            pickerRow(.mileage, icon: "speedometer", label: "Mileage",
-                      summary: "\(inputs.mileagePerYear.formatted()) / yr")
-            divider
-            padRow(.tax, icon: "dollarsign.circle", label: "Tax",
-                   summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%",
-                   mode: .decimal)
+        VStack(spacing: 16) {
+            section("Vehicle") {
+                padRow(.price, icon: "tag.fill", label: "Price",
+                       summary: currencyFormat(inputs.price), mode: .integer)
+            }
+            section("Initial Equity") {
+                padRow(.down, icon: "dollarsign.circle.fill", label: "Down",
+                       summary: currencyFormat(inputs.down), mode: .integer)
+                divider
+                padRow(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
+                       summary: currencyFormat(inputs.tradeIn), mode: .integer)
+            }
+            section("Lease Terms") {
+                pickerRow(.term, icon: "clock.fill", label: "Term",
+                          summary: "\(inputs.termMonths) mo")
+                divider
+                padRow(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
+                       summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
+                       mode: .decimal)
+                divider
+                pickerRow(.mileage, icon: "speedometer", label: "Mileage",
+                          summary: "\(inputs.mileagePerYear.formatted()) / yr")
+            }
+            section("Payment") {
+                padRow(.monthly, icon: "calendar", label: "Monthly",
+                       summary: currencyFormat(inputs.monthly), mode: .integer)
+                divider
+                padRow(.apr, icon: "percent", label: "APR",
+                       summary: "\(inputs.apr.formatted(.number.precision(.fractionLength(0...2))))%",
+                       mode: .decimal)
+                divider
+                padRow(.tax, icon: "dollarsign.circle", label: "Tax",
+                       summary: "\(inputs.taxPercent.formatted(.number.precision(.fractionLength(0...2))))%",
+                       mode: .decimal)
+            }
         }
-        .background(cardBackground)
+    }
+
+    @ViewBuilder
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title.uppercased())
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .tracking(1.2)
+                .padding(.horizontal, 6)
+            VStack(spacing: 0) {
+                content()
+            }
+            .background(cardBackground)
+        }
     }
 
     /// Row that opens the centered keypad editor.
