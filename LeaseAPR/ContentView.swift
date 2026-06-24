@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var inputs: LeaseInputs = Self.loadOrDefault()
+    @State private var mode: CalcMode = .lease
     @State private var editingField: Field? = nil
     @State private var draft: String = ""
     @State private var expandedSections: Set<String> = ["Vehicle"]
@@ -21,7 +22,12 @@ struct ContentView: View {
         case price, down, tradeIn, term, residual, monthly, apr, mileage, tax
     }
 
-    private var result: LeaseResult { LeaseCalculator.summarize(inputs) }
+    private var result: LeaseResult {
+        switch mode {
+        case .lease: LeaseCalculator.summarize(inputs)
+        case .loan: LoanCalculator.summarize(inputs)
+        }
+    }
     private var validInputs: Bool { result.warning == nil }
     private var isPro: Bool { subStore.isSubscribed || devUnlock }
 
@@ -52,6 +58,9 @@ struct ContentView: View {
                         }
                     }
 
+                    modeToggle
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 6)
                     bottomActionBar
                         .padding(.horizontal, 16)
                         .padding(.bottom, 12)
@@ -129,9 +138,7 @@ struct ContentView: View {
             get: { inputs[keyPath: kp] },
             set: { newValue in
                 inputs[keyPath: kp] = newValue
-                if let newMonthly = LeaseCalculator.monthlyFromAPR(inputs) {
-                    inputs.monthly = newMonthly
-                }
+                recomputeMonthly()
             }
         )
     }
@@ -234,8 +241,9 @@ struct ContentView: View {
 
     @ViewBuilder
     private var freeResultView: some View {
-        let estMonthly = LeaseCalculator.recommendedMonthly(price: inputs.price)
-        let estCPM = LeaseCalculator.recommendedCostPerMile(price: inputs.price)
+        let estMonthly = mode == .lease
+            ? LeaseCalculator.recommendedMonthly(price: inputs.price)
+            : LoanCalculator.recommendedMonthly(price: inputs.price)
         VStack(spacing: 8) {
             metricLabel("Expected Monthly")
             Text(currencyFormat(estMonthly))
@@ -248,16 +256,32 @@ struct ContentView: View {
 
         Divider().padding(.horizontal, 32)
 
-        VStack(spacing: 6) {
-            metricLabel("Cost Per Mile")
-            Text(currencyFormatPrecise(estCPM))
-                .font(.system(size: 56, weight: .bold, design: .rounded))
-                .contentTransition(.numericText())
-                .monospacedDigit()
-                .foregroundStyle(.linearGradient(
-                    colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                ))
+        if mode == .lease {
+            let estCPM = LeaseCalculator.recommendedCostPerMile(price: inputs.price)
+            VStack(spacing: 6) {
+                metricLabel("Cost Per Mile")
+                Text(currencyFormatPrecise(estCPM))
+                    .font(.system(size: 56, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                    .monospacedDigit()
+                    .foregroundStyle(.linearGradient(
+                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    ))
+            }
+        } else {
+            let estTotal = estMonthly * 60
+            VStack(spacing: 6) {
+                metricLabel("Total Paid")
+                Text(currencyFormat(estTotal))
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                    .monospacedDigit()
+                    .foregroundStyle(.linearGradient(
+                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    ))
+            }
         }
     }
 
@@ -281,16 +305,30 @@ struct ContentView: View {
 
             Divider().padding(.horizontal, 32)
 
-            VStack(spacing: 6) {
-                metricLabel("Cost Per Mile")
-                Text(currencyFormatPrecise(result.costPerMile ?? 0))
-                    .font(.system(size: 56, weight: .bold, design: .rounded))
-                    .contentTransition(.numericText())
-                    .monospacedDigit()
-                    .foregroundStyle(.linearGradient(
-                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
+            if mode == .lease {
+                VStack(spacing: 6) {
+                    metricLabel("Cost Per Mile")
+                    Text(currencyFormatPrecise(result.costPerMile ?? 0))
+                        .font(.system(size: 56, weight: .bold, design: .rounded))
+                        .contentTransition(.numericText())
+                        .monospacedDigit()
+                        .foregroundStyle(.linearGradient(
+                            colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ))
+                }
+            } else {
+                VStack(spacing: 6) {
+                    metricLabel("Total Paid")
+                    Text(currencyFormat(result.totalCost))
+                        .font(.system(size: 48, weight: .bold, design: .rounded))
+                        .contentTransition(.numericText())
+                        .monospacedDigit()
+                        .foregroundStyle(.linearGradient(
+                            colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ))
+                }
             }
         } else if let warning = result.warning {
             Label(warningText(warning), systemImage: "exclamationmark.triangle.fill")
@@ -342,12 +380,14 @@ struct ContentView: View {
                 divider
                 lockedRow(icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in")
             }
-            section("Lease Terms") {
+            section(mode == .lease ? "Lease Terms" : "Loan Terms") {
                 lockedRow(icon: "clock.fill", label: "Term")
-                divider
-                lockedRow(icon: "chart.line.downtrend.xyaxis", label: "Residual")
-                divider
-                lockedRow(icon: "speedometer", label: "Mileage")
+                if mode == .lease {
+                    divider
+                    lockedRow(icon: "chart.line.downtrend.xyaxis", label: "Residual")
+                    divider
+                    lockedRow(icon: "speedometer", label: "Mileage")
+                }
             }
             section("Payment") {
                 lockedRow(icon: "calendar", label: "Monthly")
@@ -399,16 +439,18 @@ struct ContentView: View {
                 padRow(.tradeIn, icon: "arrow.left.arrow.right.circle.fill", label: "Trade-in",
                        summary: currencyFormat(inputs.tradeIn), mode: .integer)
             }
-            section("Lease Terms") {
+            section(mode == .lease ? "Lease Terms" : "Loan Terms") {
                 pickerRow(.term, icon: "clock.fill", label: "Term",
                           summary: "\(inputs.termMonths) mo")
-                divider
-                padRow(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
-                       summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
-                       mode: .decimal)
-                divider
-                pickerRow(.mileage, icon: "speedometer", label: "Mileage",
-                          summary: "\(inputs.mileagePerYear.formatted()) / yr")
+                if mode == .lease {
+                    divider
+                    padRow(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
+                           summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
+                           mode: .decimal)
+                    divider
+                    pickerRow(.mileage, icon: "speedometer", label: "Mileage",
+                              summary: "\(inputs.mileagePerYear.formatted()) / yr")
+                }
             }
             section("Payment") {
                 padRow(.monthly, icon: "calendar", label: "Monthly",
@@ -574,7 +616,7 @@ struct ContentView: View {
             recomputeMonthly()
         case .monthly:
             inputs.monthly = parsed
-            if let newAPR = LeaseCalculator.aprFromMonthly(inputs) { inputs.apr = newAPR }
+            if let newAPR = aprFromMonthly(inputs) { inputs.apr = newAPR }
         case .apr:
             inputs.apr = parsed
             recomputeMonthly()
@@ -587,8 +629,22 @@ struct ContentView: View {
     }
 
     private func recomputeMonthly() {
-        if let newMonthly = LeaseCalculator.monthlyFromAPR(inputs) {
+        if let newMonthly = monthlyFromAPR(inputs) {
             inputs.monthly = newMonthly
+        }
+    }
+
+    private func monthlyFromAPR(_ i: LeaseInputs) -> Double? {
+        switch mode {
+        case .lease: LeaseCalculator.monthlyFromAPR(i)
+        case .loan: LoanCalculator.monthlyFromAPR(i)
+        }
+    }
+
+    private func aprFromMonthly(_ i: LeaseInputs) -> Double? {
+        switch mode {
+        case .lease: LeaseCalculator.aprFromMonthly(i)
+        case .loan: LoanCalculator.aprFromMonthly(i)
         }
     }
 
@@ -712,6 +768,46 @@ struct ContentView: View {
         case .residual, .apr, .tax: return .decimal
         case .term, .mileage: return .integer
         }
+    }
+
+    // MARK: - Mode toggle (Lease | Loan)
+
+    private var modeToggle: some View {
+        HStack(spacing: 4) {
+            modeChip(.lease, label: "Lease", icon: "key.fill")
+            modeChip(.loan, label: "Loan", icon: "creditcard.fill")
+        }
+        .padding(4)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(.tertiarySystemGroupedBackground))
+        )
+    }
+
+    private func modeChip(_ chip: CalcMode, label: String, icon: String) -> some View {
+        let isActive = mode == chip
+        return Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(.smooth(duration: 0.25)) {
+                mode = chip
+                recomputeMonthly()
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.footnote.weight(.semibold))
+                Text(label)
+                    .font(.body.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .foregroundStyle(isActive ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(isActive ? Color.accentColor : Color.clear)
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Bottom action bar (sticky)
