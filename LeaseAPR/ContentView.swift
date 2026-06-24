@@ -4,6 +4,7 @@ struct ContentView: View {
     @State private var inputs: LeaseInputs = Self.loadOrDefault()
     @State private var editingField: Field? = nil
     @State private var draft: String = ""
+    @State private var expandedSections: Set<String> = ["Vehicle"]
     @State private var confettiTrigger: Int = 0
     @State private var devUnlock: Bool = false
     @State private var carTapCount: Int = 0
@@ -429,16 +430,37 @@ struct ContentView: View {
 
     @ViewBuilder
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        let isOpen = expandedSections.contains(title)
         VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1.2)
+            Button {
+                withAnimation(.smooth(duration: 0.28)) {
+                    if isOpen { expandedSections.remove(title) }
+                    else { expandedSections.insert(title) }
+                }
+            } label: {
+                HStack {
+                    Text(title.uppercased())
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .tracking(1.2)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
+                }
                 .padding(.horizontal, 6)
-            VStack(spacing: 0) {
-                content()
+                .contentShape(Rectangle())
             }
-            .background(cardBackground)
+            .buttonStyle(.plain)
+
+            if isOpen {
+                VStack(spacing: 0) {
+                    content()
+                }
+                .background(cardBackground)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
     }
 
