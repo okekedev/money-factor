@@ -143,15 +143,15 @@ struct ContentView: View {
                 [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]
             ],
             colors: [
-                Color(red: 0.95, green: 0.97, blue: 0.95),
-                Color(red: 0.93, green: 0.96, blue: 0.94),
-                Color(red: 0.95, green: 0.97, blue: 0.95),
-                Color(red: 0.92, green: 0.95, blue: 0.93),
-                Color(red: 0.96, green: 0.98, blue: 0.96),
-                Color(red: 0.93, green: 0.96, blue: 0.94),
-                Color(red: 0.94, green: 0.96, blue: 0.94),
-                Color(red: 0.93, green: 0.95, blue: 0.93),
-                Color(red: 0.95, green: 0.97, blue: 0.95)
+                Color(red: 0.97, green: 0.96, blue: 0.94),
+                Color(red: 0.96, green: 0.95, blue: 0.92),
+                Color(red: 0.97, green: 0.96, blue: 0.94),
+                Color(red: 0.96, green: 0.94, blue: 0.91),
+                Color(red: 0.98, green: 0.97, blue: 0.94),
+                Color(red: 0.96, green: 0.95, blue: 0.92),
+                Color(red: 0.96, green: 0.95, blue: 0.93),
+                Color(red: 0.95, green: 0.94, blue: 0.91),
+                Color(red: 0.97, green: 0.96, blue: 0.94)
             ]
         )
         .ignoresSafeArea()
