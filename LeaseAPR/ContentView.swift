@@ -238,14 +238,11 @@ struct ContentView: View {
         let estCPM = LeaseCalculator.recommendedCostPerMile(price: inputs.price)
         VStack(spacing: 8) {
             metricLabel("Expected Monthly")
-            Text("~\(currencyFormat(estMonthly))")
+            Text(currencyFormat(estMonthly))
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .contentTransition(.numericText())
                 .monospacedDigit()
                 .foregroundStyle(.primary)
-            Text("36mo · 10K mi/yr · 6.5% APR estimate")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
         }
         .padding(.bottom, 4)
 
