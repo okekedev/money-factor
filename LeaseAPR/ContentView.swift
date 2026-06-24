@@ -256,32 +256,19 @@ struct ContentView: View {
 
         Divider().padding(.horizontal, 32)
 
-        if mode == .lease {
-            let estCPM = LeaseCalculator.recommendedCostPerMile(price: inputs.price)
-            VStack(spacing: 6) {
-                metricLabel("Cost Per Mile")
-                Text(currencyFormatPrecise(estCPM))
-                    .font(.system(size: 56, weight: .bold, design: .rounded))
-                    .contentTransition(.numericText())
-                    .monospacedDigit()
-                    .foregroundStyle(.linearGradient(
-                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
-            }
-        } else {
-            let estTotal = estMonthly * 60
-            VStack(spacing: 6) {
-                metricLabel("Total Paid")
-                Text(currencyFormat(estTotal))
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .contentTransition(.numericText())
-                    .monospacedDigit()
-                    .foregroundStyle(.linearGradient(
-                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    ))
-            }
+        let estCPM = mode == .lease
+            ? LeaseCalculator.recommendedCostPerMile(price: inputs.price)
+            : LoanCalculator.recommendedCostPerMile(price: inputs.price)
+        VStack(spacing: 6) {
+            metricLabel("Cost Per Mile")
+            Text(currencyFormatPrecise(estCPM))
+                .font(.system(size: 56, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+                .monospacedDigit()
+                .foregroundStyle(.linearGradient(
+                    colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                ))
         }
     }
 
@@ -305,30 +292,16 @@ struct ContentView: View {
 
             Divider().padding(.horizontal, 32)
 
-            if mode == .lease {
-                VStack(spacing: 6) {
-                    metricLabel("Cost Per Mile")
-                    Text(currencyFormatPrecise(result.costPerMile ?? 0))
-                        .font(.system(size: 56, weight: .bold, design: .rounded))
-                        .contentTransition(.numericText())
-                        .monospacedDigit()
-                        .foregroundStyle(.linearGradient(
-                            colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
-                            startPoint: .topLeading, endPoint: .bottomTrailing
-                        ))
-                }
-            } else {
-                VStack(spacing: 6) {
-                    metricLabel("Total Paid")
-                    Text(currencyFormat(result.totalCost))
-                        .font(.system(size: 48, weight: .bold, design: .rounded))
-                        .contentTransition(.numericText())
-                        .monospacedDigit()
-                        .foregroundStyle(.linearGradient(
-                            colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
-                            startPoint: .topLeading, endPoint: .bottomTrailing
-                        ))
-                }
+            VStack(spacing: 6) {
+                metricLabel("Cost Per Mile")
+                Text(currencyFormatPrecise(result.costPerMile ?? 0))
+                    .font(.system(size: 56, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                    .monospacedDigit()
+                    .foregroundStyle(.linearGradient(
+                        colors: [Color.accentColor, Color.accentColor.opacity(0.6)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    ))
             }
         } else if let warning = result.warning {
             Label(warningText(warning), systemImage: "exclamationmark.triangle.fill")
@@ -385,9 +358,9 @@ struct ContentView: View {
                 if mode == .lease {
                     divider
                     lockedRow(icon: "chart.line.downtrend.xyaxis", label: "Residual")
-                    divider
-                    lockedRow(icon: "speedometer", label: "Mileage")
                 }
+                divider
+                lockedRow(icon: "speedometer", label: "Mileage")
             }
             section("Payment") {
                 lockedRow(icon: "calendar", label: "Monthly")
@@ -447,10 +420,10 @@ struct ContentView: View {
                     padRow(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
                            summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
                            mode: .decimal)
-                    divider
-                    pickerRow(.mileage, icon: "speedometer", label: "Mileage",
-                              summary: "\(inputs.mileagePerYear.formatted()) / yr")
                 }
+                divider
+                pickerRow(.mileage, icon: "speedometer", label: "Mileage",
+                          summary: "\(inputs.mileagePerYear.formatted()) / yr")
             }
             section("Payment") {
                 padRow(.monthly, icon: "calendar", label: "Monthly",

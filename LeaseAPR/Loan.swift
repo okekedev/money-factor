@@ -61,7 +61,7 @@ enum LoanCalculator {
         return r * 1200
     }
 
-    /// Summary metrics for current state in loan mode.
+    /// Summary metrics for loan mode. Cost-per-mile = total cost / total miles.
     static func summarize(_ i: LeaseInputs) -> LeaseResult {
         let principal = i.price - i.down - i.tradeIn
         guard i.termMonths > 0, principal > 0 else {
@@ -71,7 +71,11 @@ enum LoanCalculator {
         let preTaxMonthly = i.monthly / (1 + i.taxPercent / 100)
         let totalPreTaxPaid = preTaxMonthly * Double(i.termMonths)
         let totalInterest = max(0, totalPreTaxPaid - principal)
-        return LeaseResult(totalCost: totalCost, totalInterest: totalInterest, costPerMile: nil, warning: nil)
+
+        let totalMiles = Double(i.mileagePerYear) * Double(i.termMonths) / 12.0
+        let costPerMile = totalMiles > 0 ? totalCost / totalMiles : nil
+
+        return LeaseResult(totalCost: totalCost, totalInterest: totalInterest, costPerMile: costPerMile, warning: nil)
     }
 
     /// "Expected" monthly for free-tier preview (loan defaults).
@@ -84,9 +88,17 @@ enum LoanCalculator {
             residualPercent: 0,
             monthly: 0,
             apr: 6.5,
-            mileagePerYear: 0,
+            mileagePerYear: 10_000,
             taxPercent: 8.0
         )
         return monthlyFromAPR(est) ?? 0
+    }
+
+    /// Estimated cost-per-mile (free tier).
+    static func recommendedCostPerMile(price: Double) -> Double {
+        let monthly = recommendedMonthly(price: price)
+        let totalPaid = monthly * 60
+        let totalMiles = 10_000.0 * 5
+        return totalMiles > 0 ? totalPaid / totalMiles : 0
     }
 }
