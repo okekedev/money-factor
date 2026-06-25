@@ -70,31 +70,8 @@ struct ContentView: View {
             }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 6) {
-                        modeIcon(.lease, systemName: "key.fill")
-                        modeIcon(.loan, systemName: "creditcard.fill")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 6) {
-                        Button {
-                            saveName = ""
-                            showSaveSheet = true
-                        } label: {
-                            Image(systemName: "square.and.arrow.down")
-                                .foregroundStyle(validInputs ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
-                        }
-                        .disabled(!validInputs)
-                        Button {
-                            showSavedSheet = true
-                        } label: {
-                            Image(systemName: "bookmark.fill")
-                                .foregroundStyle(.tint)
-                        }
-                    }
-                }
+            .safeAreaInset(edge: .bottom) {
+                bottomTabBar
             }
             .sheet(isPresented: $showSaveSheet) {
                 saveSheet
@@ -591,23 +568,66 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Mode icons (toolbar)
+    // MARK: - Bottom tab bar
 
-    private func modeIcon(_ chip: CalcMode, systemName: String) -> some View {
-        let isActive = mode == chip
-        return Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            withAnimation(.smooth(duration: 0.25)) {
-                mode = chip
-                recomputeMonthly()
+    private var bottomTabBar: some View {
+        HStack(spacing: 0) {
+            tabButton(icon: "key.fill", label: "Lease", isActive: mode == .lease) {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.smooth(duration: 0.25)) {
+                    mode = .lease
+                    recomputeMonthly()
+                }
             }
-        } label: {
-            Image(systemName: systemName)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(isActive ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
-                .frame(width: 28, height: 28)
+            tabButton(icon: "creditcard.fill", label: "Loan", isActive: mode == .loan) {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.smooth(duration: 0.25)) {
+                    mode = .loan
+                    recomputeMonthly()
+                }
+            }
+            tabButton(icon: "square.and.arrow.down", label: "Save",
+                      isActive: false, disabled: !validInputs) {
+                saveName = ""
+                showSaveSheet = true
+            }
+            tabButton(icon: "bookmark.fill", label: "Saved",
+                      isActive: false) {
+                showSavedSheet = true
+            }
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+        .background(
+            .ultraThinMaterial,
+            in: Rectangle()
+        )
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color(.separator).opacity(0.5))
+                .frame(height: 0.5)
+        }
+    }
+
+    private func tabButton(icon: String, label: String, isActive: Bool,
+                            disabled: Bool = false,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.body.weight(.semibold))
+                Text(label)
+                    .font(.caption2.weight(.medium))
+            }
+            .frame(maxWidth: .infinity)
+            .foregroundStyle(
+                disabled ? AnyShapeStyle(.tertiary)
+                : isActive ? AnyShapeStyle(Color.accentColor)
+                           : AnyShapeStyle(.secondary)
+            )
         }
         .buttonStyle(.plain)
+        .disabled(disabled)
     }
 
     // MARK: - Save button
