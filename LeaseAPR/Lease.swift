@@ -4,12 +4,14 @@ struct LeaseInputs: Codable, Equatable {
     var price: Double          // sale price
     var down: Double           // cash at signing
     var tradeIn: Double        // trade-in credit
-    var termMonths: Int        // 24...48
+    var leaseTermMonths: Int = 36   // lease contract length
+    var loanTermMonths: Int = 60    // loan amortization length
     var residualPercent: Double // 0...100 — lease residual (bank's number)
     var loanEndValuePercent: Double = 0  // 0...100 — your estimate of resale at end of loan
     var monthly: Double        // post-tax monthly
     var apr: Double            // %
-    var mileagePerYear: Int    // 5_000...20_000
+    var leaseMileagePerYear: Int = 10_000
+    var loanMileagePerYear: Int = 12_000
     var taxPercent: Double     // 0...100
 
     var residualDollars: Double { price * residualPercent / 100 }
@@ -19,12 +21,14 @@ struct LeaseInputs: Codable, Equatable {
         price: 231_000,
         down: 10_000,
         tradeIn: 0,
-        termMonths: 36,
+        leaseTermMonths: 36,
+        loanTermMonths: 60,
         residualPercent: 58,
         loanEndValuePercent: 0,
         monthly: 4_024,
         apr: 8.79,
-        mileagePerYear: 10_000,
+        leaseMileagePerYear: 10_000,
+        loanMileagePerYear: 12_000,
         taxPercent: 8.25
     )
 }
@@ -46,8 +50,8 @@ enum LeaseCalculator {
     /// Derive APR from monthly + other inputs. Returns nil if math doesn't compute.
     static func aprFromMonthly(_ i: LeaseInputs) -> Double? {
         let capCost = i.price - i.down - i.tradeIn
-        guard i.termMonths > 0, capCost > 0, i.residualDollars < capCost else { return nil }
-        let depreciation = (capCost - i.residualDollars) / Double(i.termMonths)
+        guard i.leaseTermMonths > 0, capCost > 0, i.residualDollars < capCost else { return nil }
+        let depreciation = (capCost - i.residualDollars) / Double(i.leaseTermMonths)
         let preTaxMonthly = i.monthly / (1 + i.taxPercent / 100)
         let financeCharge = preTaxMonthly - depreciation
         guard financeCharge >= 0 else { return nil }
@@ -58,8 +62,8 @@ enum LeaseCalculator {
     /// Derive monthly from APR + other inputs. Returns nil if math doesn't compute.
     static func monthlyFromAPR(_ i: LeaseInputs) -> Double? {
         let capCost = i.price - i.down - i.tradeIn
-        guard i.termMonths > 0, capCost > 0, i.residualDollars < capCost else { return nil }
-        let depreciation = (capCost - i.residualDollars) / Double(i.termMonths)
+        guard i.leaseTermMonths > 0, capCost > 0, i.residualDollars < capCost else { return nil }
+        let depreciation = (capCost - i.residualDollars) / Double(i.leaseTermMonths)
         let mf = i.apr / 2400
         let financeCharge = (capCost + i.residualDollars) * mf
         guard financeCharge >= 0 else { return nil }
@@ -70,17 +74,15 @@ enum LeaseCalculator {
     /// "Recommended" monthly for a given price under standard assumptions.
     /// Used in the free-tier preview before user enters dealer numbers.
     static func recommendedMonthly(price: Double, mileagePerYear: Int = 10_000) -> Double {
-        let est = LeaseInputs(
-            price: price,
-            down: 0,
-            tradeIn: 0,
-            termMonths: 36,
-            residualPercent: 55,
-            monthly: 0,
-            apr: 6.5,
-            mileagePerYear: mileagePerYear,
-            taxPercent: 8.0
-        )
+        var est = LeaseInputs.porsche911Turbo
+        est.price = price
+        est.down = 0
+        est.tradeIn = 0
+        est.residualPercent = 55
+        est.monthly = 0
+        est.apr = 6.5
+        est.leaseMileagePerYear = mileagePerYear
+        est.taxPercent = 8.0
         return monthlyFromAPR(est) ?? 0
     }
 
@@ -95,21 +97,21 @@ enum LeaseCalculator {
     /// Summary metrics (total, interest, cost-per-mile, warnings) for current state.
     static func summarize(_ i: LeaseInputs) -> LeaseResult {
         let capCost = i.price - i.down - i.tradeIn
-        guard i.termMonths > 0, capCost > 0 else {
+        guard i.leaseTermMonths > 0, capCost > 0 else {
             return LeaseResult(totalCost: 0, totalInterest: 0, costPerMile: nil, warning: .invalidInputs)
         }
         guard i.residualDollars < capCost else {
             return LeaseResult(totalCost: 0, totalInterest: 0, costPerMile: nil, warning: .residualExceedsPrice)
         }
-        let depreciation = (capCost - i.residualDollars) / Double(i.termMonths)
+        let depreciation = (capCost - i.residualDollars) / Double(i.leaseTermMonths)
         let preTaxMonthly = i.monthly / (1 + i.taxPercent / 100)
         let financeCharge = preTaxMonthly - depreciation
         guard financeCharge >= -0.01 else {
             return LeaseResult(totalCost: 0, totalInterest: 0, costPerMile: nil, warning: .monthlyBelowDepreciation)
         }
-        let totalCost = i.monthly * Double(i.termMonths) + i.down + i.tradeIn
-        let totalInterest = max(0, financeCharge * Double(i.termMonths))
-        let totalMiles = Double(i.mileagePerYear) * Double(i.termMonths) / 12.0
+        let totalCost = i.monthly * Double(i.leaseTermMonths) + i.down + i.tradeIn
+        let totalInterest = max(0, financeCharge * Double(i.leaseTermMonths))
+        let totalMiles = Double(i.leaseMileagePerYear) * Double(i.leaseTermMonths) / 12.0
         let costPerMile = totalMiles > 0 ? totalCost / totalMiles : nil
         return LeaseResult(totalCost: totalCost, totalInterest: totalInterest, costPerMile: costPerMile, warning: nil)
     }

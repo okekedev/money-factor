@@ -16,9 +16,9 @@ enum LoanCalculator {
     /// Compute the post-tax monthly payment given APR and other inputs.
     static func monthlyFromAPR(_ i: LeaseInputs) -> Double? {
         let principal = i.price - i.down - i.tradeIn
-        guard principal > 0, i.termMonths > 0 else { return nil }
+        guard principal > 0, i.loanTermMonths > 0 else { return nil }
         let r = i.apr / 1200
-        let n = Double(i.termMonths)
+        let n = Double(i.loanTermMonths)
         let preTaxMonthly: Double
         if r == 0 {
             preTaxMonthly = principal / n
@@ -34,8 +34,8 @@ enum LoanCalculator {
     static func aprFromMonthly(_ i: LeaseInputs) -> Double? {
         let principal = i.price - i.down - i.tradeIn
         let preTaxMonthly = i.monthly / (1 + i.taxPercent / 100)
-        guard principal > 0, i.termMonths > 0, preTaxMonthly > 0 else { return nil }
-        let n = Double(i.termMonths)
+        guard principal > 0, i.loanTermMonths > 0, preTaxMonthly > 0 else { return nil }
+        let n = Double(i.loanTermMonths)
 
         let minPossible = principal / n  // r = 0 case
         guard preTaxMonthly >= minPossible - 0.01 else { return nil }
@@ -66,17 +66,17 @@ enum LoanCalculator {
     /// total cost / total miles.
     static func summarize(_ i: LeaseInputs) -> LeaseResult {
         let principal = i.price - i.down - i.tradeIn
-        guard i.termMonths > 0, principal > 0 else {
+        guard i.loanTermMonths > 0, principal > 0 else {
             return LeaseResult(totalCost: 0, totalInterest: 0, costPerMile: nil, warning: .invalidInputs)
         }
-        let totalCost = i.monthly * Double(i.termMonths) + i.down + i.tradeIn
+        let totalCost = i.monthly * Double(i.loanTermMonths) + i.down + i.tradeIn
         let preTaxMonthly = i.monthly / (1 + i.taxPercent / 100)
-        let totalPreTaxPaid = preTaxMonthly * Double(i.termMonths)
+        let totalPreTaxPaid = preTaxMonthly * Double(i.loanTermMonths)
         let totalInterest = max(0, totalPreTaxPaid - principal)
 
         let valueAtEnd = i.loanEndValueDollars
         let netCost = max(0, totalCost - valueAtEnd)
-        let totalMiles = Double(i.mileagePerYear) * Double(i.termMonths) / 12.0
+        let totalMiles = Double(i.loanMileagePerYear) * Double(i.loanTermMonths) / 12.0
         let costPerMile = totalMiles > 0 ? netCost / totalMiles : nil
 
         return LeaseResult(totalCost: totalCost, totalInterest: totalInterest, costPerMile: costPerMile, warning: nil)
@@ -84,17 +84,13 @@ enum LoanCalculator {
 
     /// "Expected" monthly for free-tier preview (loan defaults).
     static func recommendedMonthly(price: Double) -> Double {
-        let est = LeaseInputs(
-            price: price,
-            down: 0,
-            tradeIn: 0,
-            termMonths: 60,
-            residualPercent: 0,
-            monthly: 0,
-            apr: 6.5,
-            mileagePerYear: 10_000,
-            taxPercent: 8.0
-        )
+        var est = LeaseInputs.porsche911Turbo
+        est.price = price
+        est.down = 0
+        est.tradeIn = 0
+        est.residualPercent = 0
+        est.monthly = 0
+        est.apr = 6.5
         return monthlyFromAPR(est) ?? 0
     }
 

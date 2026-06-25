@@ -252,8 +252,9 @@ struct ContentView: View {
                        summary: currencyFormat(inputs.tradeIn), mode: .integer)
             }
             section(mode == .lease ? "Lease Terms" : "Loan Estimates") {
+                let term = mode == .lease ? inputs.leaseTermMonths : inputs.loanTermMonths
                 pickerRow(.term, icon: "clock.fill", label: "Term",
-                          summary: "\(inputs.termMonths) mo")
+                          summary: "\(term) mo")
                 divider
                 let residualPct = mode == .lease ? inputs.residualPercent : inputs.loanEndValuePercent
                 let residualDol = mode == .lease ? inputs.residualDollars : inputs.loanEndValueDollars
@@ -263,8 +264,9 @@ struct ContentView: View {
                        summary: "\(residualPct.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(residualDol))",
                        mode: .decimal)
                 divider
+                let miles = mode == .lease ? inputs.leaseMileagePerYear : inputs.loanMileagePerYear
                 pickerRow(.mileage, icon: "speedometer", label: "Mileage",
-                          summary: "\(inputs.mileagePerYear.formatted()) / yr")
+                          summary: "\(miles.formatted()) / yr")
             }
             section("Payment") {
                 padRow(.monthly, icon: "calendar", label: "Monthly",
@@ -419,7 +421,9 @@ struct ContentView: View {
 
             switch field {
             case .term:
-                Picker("", selection: bindOther(\.termMonths)) {
+                Picker("", selection: mode == .lease
+                       ? bindOther(\.leaseTermMonths)
+                       : bindOther(\.loanTermMonths)) {
                     ForEach([24, 36, 48, 60, 72], id: \.self) { m in
                         Text("\(m) months").tag(m)
                     }
@@ -428,7 +432,9 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 180)
             case .mileage:
-                Picker("", selection: bindOther(\.mileagePerYear)) {
+                Picker("", selection: mode == .lease
+                       ? bindOther(\.leaseMileagePerYear)
+                       : bindOther(\.loanMileagePerYear)) {
                     ForEach([5_000, 7_500, 10_000, 12_000, 15_000, 18_000, 20_000], id: \.self) { m in
                         Text("\(m.formatted()) / yr").tag(m)
                     }
@@ -994,7 +1000,7 @@ private struct ShareCardView: View {
             HStack(spacing: 18) {
                 miniRow("Price", currencyString(inputs.price, fraction: 0))
                 miniRow("Monthly", currencyString(inputs.monthly, fraction: 0))
-                miniRow("Term", "\(inputs.termMonths) mo")
+                miniRow("Term", "\(mode == .lease ? inputs.leaseTermMonths : inputs.loanTermMonths) mo")
             }
             HStack(spacing: 18) {
                 miniRow("Total", currencyString(result.totalCost, fraction: 0))
