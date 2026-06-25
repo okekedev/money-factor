@@ -157,6 +157,13 @@ struct ContentView: View {
                     .contentTransition(.numericText())
                     .monospacedDigit()
                     .foregroundStyle(aprGradient(inputs.apr))
+                if mode == .lease {
+                    Text("MF \(moneyFactorFormat(inputs.apr / 2400))")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.tertiary)
+                        .monospacedDigit()
+                        .tracking(0.5)
+                }
             }
 
             if validInputs {
@@ -910,6 +917,10 @@ struct ContentView: View {
 
     private func percentFormat(_ value: Double) -> String {
         value.formatted(.percent.precision(.fractionLength(2)))
+    }
+
+    private func moneyFactorFormat(_ value: Double) -> String {
+        String(format: "%.5f", value)
     }
 
     private func aprGradient(_ apr: Double) -> LinearGradient {
