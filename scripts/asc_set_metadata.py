@@ -133,6 +133,7 @@ def set_primary_category(tok, app_info_id):
 
 
 def set_version_loc(tok, loc_id):
+    # whatsNew is locked until a build is attached (1.0 first submission).
     call("PATCH", f"/v1/appStoreVersionLocalizations/{loc_id}", tok, body={
         "data": {
             "type": "appStoreVersionLocalizations", "id": loc_id,
@@ -142,7 +143,6 @@ def set_version_loc(tok, loc_id):
                 "marketingUrl": MARKETING_URL,
                 "promotionalText": PROMO,
                 "supportUrl": SUPPORT_URL,
-                "whatsNew": WHATS_NEW,
             }
         }
     })
