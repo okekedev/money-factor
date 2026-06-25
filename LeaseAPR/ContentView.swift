@@ -355,10 +355,9 @@ struct ContentView: View {
             }
             section(mode == .lease ? "Lease Terms" : "Loan Estimates") {
                 lockedRow(icon: "clock.fill", label: "Term")
-                if mode == .lease {
-                    divider
-                    lockedRow(icon: "chart.line.downtrend.xyaxis", label: "Residual")
-                }
+                divider
+                lockedRow(icon: "chart.line.downtrend.xyaxis",
+                          label: mode == .lease ? "Residual" : "Value at End")
                 divider
                 lockedRow(icon: "speedometer", label: "Mileage")
             }
@@ -415,12 +414,12 @@ struct ContentView: View {
             section(mode == .lease ? "Lease Terms" : "Loan Estimates") {
                 pickerRow(.term, icon: "clock.fill", label: "Term",
                           summary: "\(inputs.termMonths) mo")
-                if mode == .lease {
-                    divider
-                    padRow(.residual, icon: "chart.line.downtrend.xyaxis", label: "Residual",
-                           summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
-                           mode: .decimal)
-                }
+                divider
+                padRow(.residual,
+                       icon: "chart.line.downtrend.xyaxis",
+                       label: mode == .lease ? "Residual" : "Value at End",
+                       summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
+                       mode: .decimal)
                 divider
                 pickerRow(.mileage, icon: "speedometer", label: "Mileage",
                           summary: "\(inputs.mileagePerYear.formatted()) / yr")
@@ -666,7 +665,7 @@ struct ContentView: View {
             switch field {
             case .term:
                 Picker("", selection: bindOther(\.termMonths)) {
-                    ForEach([24, 27, 30, 33, 36, 39, 42, 48], id: \.self) { m in
+                    ForEach([24, 27, 30, 33, 36, 39, 42, 48, 60, 72], id: \.self) { m in
                         Text("\(m) months").tag(m)
                     }
                 }

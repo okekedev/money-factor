@@ -61,7 +61,9 @@ enum LoanCalculator {
         return r * 1200
     }
 
-    /// Summary metrics for loan mode. Cost-per-mile = total cost / total miles.
+    /// Summary metrics for loan mode. Cost-per-mile = (total cost - value at
+    /// end) / total miles. If user leaves Value at End at 0, simplifies to
+    /// total cost / total miles.
     static func summarize(_ i: LeaseInputs) -> LeaseResult {
         let principal = i.price - i.down - i.tradeIn
         guard i.termMonths > 0, principal > 0 else {
@@ -72,8 +74,10 @@ enum LoanCalculator {
         let totalPreTaxPaid = preTaxMonthly * Double(i.termMonths)
         let totalInterest = max(0, totalPreTaxPaid - principal)
 
+        let valueAtEnd = i.price * i.residualPercent / 100
+        let netCost = max(0, totalCost - valueAtEnd)
         let totalMiles = Double(i.mileagePerYear) * Double(i.termMonths) / 12.0
-        let costPerMile = totalMiles > 0 ? totalCost / totalMiles : nil
+        let costPerMile = totalMiles > 0 ? netCost / totalMiles : nil
 
         return LeaseResult(totalCost: totalCost, totalInterest: totalInterest, costPerMile: costPerMile, warning: nil)
     }
