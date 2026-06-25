@@ -1,0 +1,33 @@
+Decode the money factor your dealer hopes you'll skip. Money Factor turns the lease or loan numbers your dealer quotes into the one number that matters: your real APR.
+
+Type in the price, monthly payment, residual, and term — and instantly see the actual interest rate behind the deal, plus your true cost per mile over the lease or loan period.
+
+WHAT IT DOES
+• Reverse-engineers the real APR from any lease quote (money factor decoded automatically)
+• Computes APR on auto loans the same way — including when the dealer marked it up
+• Cost per mile over the term so you can compare apples to apples
+• Side-by-side switch between Lease and Loan in one tap
+• Save and compare offers from different dealers
+• Share a clean breakdown by text, email, or AirDrop
+
+WHY IT EXISTS
+Dealers quote leases in "money factor" because consumers don't recognize it — a money factor of 0.00295 sounds tiny but it's a 7.08% APR. They quote loans in monthly payments because that's easier to swallow than the rate they marked up. Both tactics work because doing the math at the desk is hard. This app does it in under a second.
+
+WHAT YOU GET WITH PRO
+• Unlimited real APR calculations
+• See every input live — Down, Trade-in, Residual, Monthly, APR, Mileage, Tax
+• Edit any field, watch every other number recompute instantly
+• Save and revisit dealer offers
+• Share polished breakdowns with a partner or co-signer
+• No ads. No tracking. No data leaves your phone except what you choose to share.
+
+PRIVACY FIRST
+Every calculation happens on your device. The app never uploads your numbers, never tracks you, never sees your dealer info. Saved offers live in your phone's local storage.
+
+SUBSCRIPTION
+• Pro is $2.99/month, billed immediately on subscribe — no trial
+• Cancel anytime in Settings
+• Auto-renewable monthly via your App Store account
+
+Privacy Policy: https://okekedev.github.io/LeaseAPR/privacy.html
+Terms of Use: https://okekedev.github.io/LeaseAPR/terms.html

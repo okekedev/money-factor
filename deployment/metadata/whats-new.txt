@@ -1,0 +1,1 @@
+First release. Decode the money factor and real APR on any lease or loan in seconds.
