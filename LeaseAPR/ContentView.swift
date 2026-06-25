@@ -428,10 +428,33 @@ struct ContentView: View {
     @ViewBuilder
     private func editorCard(for field: Field) -> some View {
         VStack(spacing: 16) {
-            Text(labelFor(field).uppercased())
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .tracking(1.4)
+            HStack {
+                Text(labelFor(field).uppercased())
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .tracking(1.4)
+                Spacer()
+                if field == .monthly, let auto = monthlyFromAPR(inputs) {
+                    Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        draft = String(Int(auto.rounded()))
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "sparkles")
+                                .font(.caption.weight(.bold))
+                            Text("Auto")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(Color.accentColor)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(
+                            Capsule().fill(Color.accentColor.opacity(0.14))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
 
             switch field {
             case .term:

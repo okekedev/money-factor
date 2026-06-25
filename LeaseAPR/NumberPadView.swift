@@ -12,7 +12,7 @@ struct NumberPad: View {
             [.digit("1"), .digit("2"), .digit("3")],
             [.digit("4"), .digit("5"), .digit("6")],
             [.digit("7"), .digit("8"), .digit("9")],
-            [.ok, .digit("0"), .backspace]
+            [mode == .decimal ? .dot : .blank, .digit("0"), .backspace]
         ]
     }
 
@@ -21,14 +21,10 @@ struct NumberPad: View {
         case dot
         case backspace
         case blank
-        case ok
     }
 
     var body: some View {
         VStack(spacing: 8) {
-            if mode == .decimal {
-                decimalRow
-            }
             ForEach(0..<keys.count, id: \.self) { row in
                 HStack(spacing: 8) {
                     ForEach(0..<keys[row].count, id: \.self) { col in
@@ -36,26 +32,7 @@ struct NumberPad: View {
                     }
                 }
             }
-        }
-    }
-
-    private var decimalRow: some View {
-        HStack(spacing: 8) {
-            Spacer()
-            Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                appendDot()
-            } label: {
-                Text(".")
-                    .font(.system(size: 18, weight: .semibold, design: .rounded))
-                    .frame(width: 80, height: 36)
-                    .foregroundStyle(.primary)
-                    .background(
-                        Capsule()
-                            .fill(Color(.tertiarySystemGroupedBackground))
-                    )
-            }
-            .buttonStyle(PressableButtonStyle())
+            okButton
         }
     }
 
@@ -70,8 +47,6 @@ struct NumberPad: View {
             padButton(systemImage: "delete.left.fill") { backspace() }
         case .blank:
             Color.clear.frame(maxWidth: .infinity).frame(height: 48)
-        case .ok:
-            okButton
         }
     }
 
