@@ -665,7 +665,7 @@ struct ContentView: View {
             switch field {
             case .term:
                 Picker("", selection: bindOther(\.termMonths)) {
-                    ForEach([24, 27, 30, 33, 36, 39, 42, 48, 60, 72], id: \.self) { m in
+                    ForEach([24, 36, 48, 60, 72], id: \.self) { m in
                         Text("\(m) months").tag(m)
                     }
                 }
