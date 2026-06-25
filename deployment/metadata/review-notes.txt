@@ -2,52 +2,41 @@ APP REVIEW INFORMATION
 
 TESTING THE APP:
 
-No account or login required. The app works entirely offline. All math runs locally; no data is uploaded.
+This is a one-time purchase paid app. No subscription, no in-app purchase, no account, no login. The app works entirely offline and never uploads any data.
 
 REQUIRED PERMISSIONS:
 None. The app does not request any system permissions.
 
+WHAT REVIEWERS WILL SEE:
+On launch the user lands on the calculator. All features are unlocked — there is no paywall, no upsell, no gated content.
+
 BASIC WORKFLOW TO TEST:
 1. Launch the app
-2. Tap the Price row, type a value (e.g. 35000), tap OK
-3. See "Expected Monthly" and "Cost Per Mile" update in the result card
-4. Tap the [ Lease | Loan ] toggle at the bottom to switch modes
-5. Tap any locked row → paywall appears with the $2.99/month Subscribe button
+2. The Vehicle section is expanded with the Price row pre-filled (Porsche 911 Turbo example)
+3. Tap the Price row → a centered number pad appears → type a new value → tap OK
+4. The Result card at the top updates live: Real APR, Total, Interest, Cost Per Mile
+5. Tap any other section header (Initial Equity, Lease Terms, Payment) to expand and edit those rows the same way
+6. Tap the [ Lease | Loan ] toggle at the bottom to switch modes
+7. Tap "Save Payment" at the bottom to save the current calculation by name (e.g. "Dealer A")
+8. Saved calculations appear in the bookmark icon at the top-right
 
-TESTING PRO FEATURES (NO PURCHASE REQUIRED):
-A developer unlock is built in for App Review purposes.
-
-To unlock Pro features without subscribing:
-- Open the app
-- Tap the small car icon at the top of the result card 5 times within 2 seconds
-- Confetti will fire — Pro is now active for the current session
-- All input rows become editable, the real APR is revealed, and Save/Share are unlocked
-
-This unlock resets when the app is killed and reopened (in-memory only).
-
-WHAT PRO UNLOCKS:
-- See and edit every input field (Price, Down, Trade-in, Term, Residual, Monthly, APR, Mileage, Tax)
-- Real APR shown in the result card
-- Save calculated offers, compare them side by side
-- Share a calculation as an image via the share sheet
-- Unlimited recalculations
-
-SUBSCRIPTION DETAILS:
-- $2.99/month, auto-renewing monthly
-- Billed immediately on subscribe — NO introductory offer or free trial
-- Managed via StoreKit 2 and the user's App Store account
-- Cancel anytime through iOS Settings → Apple ID → Subscriptions
+CORE FEATURES:
+• Real APR — reverse-engineered from the dealer's lease or loan quote
+• Cost Per Mile — true cost over the term, lease or loan
+• Lease/Loan toggle
+• Save & compare dealer offers
+• Share — generates a polished calculation card image via the iOS share sheet
 
 PRIVACY & DATA:
-- 100% offline. No data leaves the device.
-- No analytics SDKs, no tracking, no telemetry
-- Saved offers are persisted only in UserDefaults on-device
-- No personal information collected
-- Privacy policy: https://okekedev.github.io/LeaseAPR/privacy.html
+• 100% offline. No data leaves the device.
+• No analytics SDKs, no tracking, no telemetry, no ads
+• Saved offers persist only in UserDefaults on-device
+• No personal information collected
+• Privacy policy: https://okekedev.github.io/LeaseAPR/privacy.html
 
 KNOWN LIMITATIONS:
-- Requires iOS 18.0 or later
-- Lease APR formula assumes standard US money-factor math
-- Loan APR formula uses standard amortization
+• Requires iOS 18.0 or later
+• Lease APR formula assumes standard US money-factor math
+• Loan APR formula uses standard amortization
 
 Thank you for reviewing Money Factor: Lease & Loan!
