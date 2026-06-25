@@ -29,33 +29,26 @@ struct ContentView: View {
         NavigationStack {
             ZStack {
                 backgroundLayer
-                VStack(spacing: 0) {
-                    ScrollViewReader { proxy in
-                        ScrollView {
-                            VStack(spacing: 18) {
-                                resultCard
-                                inputCard
-                                if !savedStore.leases.isEmpty {
-                                    savedSection
-                                }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 18) {
+                            resultCard
+                            inputCard
+                            saveButton
+                            if !savedStore.leases.isEmpty {
+                                savedSection
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.top, 12)
-                            .padding(.bottom, 24)
                         }
-                        .onChange(of: editingField) { _, new in
-                            guard let new else { return }
-                            withAnimation(.smooth(duration: 0.35)) {
-                                proxy.scrollTo(new, anchor: .center)
-                            }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                        .padding(.bottom, 28)
+                    }
+                    .onChange(of: editingField) { _, new in
+                        guard let new else { return }
+                        withAnimation(.smooth(duration: 0.35)) {
+                            proxy.scrollTo(new, anchor: .center)
                         }
                     }
-                    modeToggle
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 6)
-                    saveButton
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
                 }
 
                 if editingField != nil {
@@ -79,6 +72,12 @@ struct ContentView: View {
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(spacing: 6) {
+                        modeIcon(.lease, systemName: "key.fill")
+                        modeIcon(.loan, systemName: "creditcard.fill")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showSavedSheet = true
@@ -585,21 +584,9 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Mode toggle
+    // MARK: - Mode icons (toolbar)
 
-    private var modeToggle: some View {
-        HStack(spacing: 4) {
-            modeChip(.lease, label: "Lease", icon: "key.fill")
-            modeChip(.loan, label: "Loan", icon: "creditcard.fill")
-        }
-        .padding(4)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.tertiarySystemGroupedBackground))
-        )
-    }
-
-    private func modeChip(_ chip: CalcMode, label: String, icon: String) -> some View {
+    private func modeIcon(_ chip: CalcMode, systemName: String) -> some View {
         let isActive = mode == chip
         return Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -608,19 +595,10 @@ struct ContentView: View {
                 recomputeMonthly()
             }
         } label: {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.footnote.weight(.semibold))
-                Text(label)
-                    .font(.body.weight(.semibold))
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .foregroundStyle(isActive ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isActive ? Color.accentColor : Color.clear)
-            )
+            Image(systemName: systemName)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(isActive ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                .frame(width: 28, height: 28)
         }
         .buttonStyle(.plain)
     }
