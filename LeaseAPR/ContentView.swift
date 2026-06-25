@@ -94,6 +94,20 @@ struct ContentView: View {
 
     // MARK: - Picker binding (live recompute)
 
+    /// Loan term picker — also auto-updates loanEndValuePercent from
+    /// the standard depreciation curve so cost-per-mile reflects how
+    /// much less the car will be worth at the end of a longer term.
+    private var bindLoanTerm: Binding<Int> {
+        Binding(
+            get: { inputs.loanTermMonths },
+            set: { newTerm in
+                inputs.loanTermMonths = newTerm
+                inputs.loanEndValuePercent = suggestedLoanEndValue(termMonths: newTerm)
+                recomputeMonthly()
+            }
+        )
+    }
+
     private func bindOther<V>(_ kp: WritableKeyPath<LeaseInputs, V>) -> Binding<V> {
         Binding(
             get: { inputs[keyPath: kp] },
@@ -423,7 +437,7 @@ struct ContentView: View {
             case .term:
                 Picker("", selection: mode == .lease
                        ? bindOther(\.leaseTermMonths)
-                       : bindOther(\.loanTermMonths)) {
+                       : bindLoanTerm) {
                     ForEach([24, 36, 48, 60, 72], id: \.self) { m in
                         Text("\(m) months").tag(m)
                     }

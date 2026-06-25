@@ -24,13 +24,30 @@ struct LeaseInputs: Codable, Equatable {
         leaseTermMonths: 36,
         loanTermMonths: 60,
         residualPercent: 58,
-        loanEndValuePercent: 0,
+        loanEndValuePercent: 41,
         monthly: 4_024,
         apr: 8.79,
         leaseMileagePerYear: 10_000,
         loanMileagePerYear: 12_000,
         taxPercent: 8.25
     )
+}
+
+/// Standard US auto-depreciation curve. ~20% drop in year 1, then
+/// declining percent loss each year after. Returns a % of original
+/// price (0...100). Used to auto-suggest 'Value at End' when the
+/// user changes the loan term.
+func suggestedLoanEndValue(termMonths: Int) -> Double {
+    let years = Double(termMonths) / 12.0
+    switch years {
+    case ..<2: return 75   // ~2yr: 75%
+    case ..<3: return 60   // ~3yr: 60%
+    case ..<4: return 50   // ~4yr: 50%
+    case ..<5: return 41   // ~5yr: 41%
+    case ..<6: return 36   // ~6yr: 36%
+    case ..<7: return 31   // ~7yr: 31%
+    default:   return 25   // 7yr+: 25% (deep depreciation tail)
+    }
 }
 
 struct LeaseResult {
