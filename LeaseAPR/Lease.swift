@@ -117,12 +117,37 @@ struct SavedLease: Codable, Identifiable, Equatable {
     var name: String
     var inputs: LeaseInputs
     var savedAt: Date
+    var mode: CalcMode
 
-    init(name: String, inputs: LeaseInputs) {
+    init(name: String, inputs: LeaseInputs, mode: CalcMode) {
         self.id = UUID()
         self.name = name
         self.inputs = inputs
         self.savedAt = Date()
+        self.mode = mode
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, inputs, savedAt, mode
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        inputs = try c.decode(LeaseInputs.self, forKey: .inputs)
+        savedAt = try c.decode(Date.self, forKey: .savedAt)
+        // Older saves predate the mode field — default to .lease.
+        mode = (try? c.decode(CalcMode.self, forKey: .mode)) ?? .lease
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(inputs, forKey: .inputs)
+        try c.encode(savedAt, forKey: .savedAt)
+        try c.encode(mode, forKey: .mode)
     }
 }
 

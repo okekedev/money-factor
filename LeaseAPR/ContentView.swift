@@ -8,8 +8,9 @@ struct ContentView: View {
     @State private var expandedSections: Set<String> = ["Vehicle"]
     @State private var confettiTrigger: Int = 0
     @State private var showSaveSheet: Bool = false
-    @State private var showSavedSheet: Bool = false
+    @State private var showSavedPage: Bool = false
     @State private var showShareSheet: Bool = false
+    @State private var expandedSavedSections: Set<CalcMode> = []
     @State private var saveName: String = ""
     @StateObject private var savedStore = SavedLeaseStore()
 
@@ -78,8 +79,8 @@ struct ContentView: View {
                     .presentationDetents([.height(240)])
                     .presentationDragIndicator(.visible)
             }
-            .sheet(isPresented: $showSavedSheet) {
-                savedListSheet
+            .navigationDestination(isPresented: $showSavedPage) {
+                savedPage
             }
             .sheet(isPresented: $showShareSheet) {
                 ShareSheet(items: shareItems())
@@ -593,7 +594,7 @@ struct ContentView: View {
             }
             tabButton(icon: "bookmark.fill", label: "Saved",
                       isActive: false) {
-                showSavedSheet = true
+                showSavedPage = true
             }
         }
         .padding(.top, 8)
@@ -665,7 +666,7 @@ struct ContentView: View {
                     .textCase(.uppercase)
                     .tracking(1.0)
                 Spacer()
-                Button("See all") { showSavedSheet = true }
+                Button("See all") { showSavedPage = true }
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.tint)
             }
@@ -726,9 +727,13 @@ struct ContentView: View {
 
     private var saveSheet: some View {
         VStack(spacing: 16) {
-            HStack { Spacer(); Text("Save this lease").font(.headline); Spacer() }
-                .padding(.top, 24)
-            TextField("Name (e.g. Porsche Dealer A)", text: $saveName)
+            HStack {
+                Spacer()
+                Text(mode == .lease ? "Save this lease" : "Save this loan").font(.headline)
+                Spacer()
+            }
+            .padding(.top, 24)
+            TextField(mode == .lease ? "Name (e.g. Porsche Dealer A)" : "Name (e.g. Honda Loan A)", text: $saveName)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
                 .background(
@@ -739,7 +744,7 @@ struct ContentView: View {
             Button {
                 let name = saveName.trimmingCharacters(in: .whitespaces)
                 guard !name.isEmpty else { return }
-                savedStore.save(SavedLease(name: name, inputs: inputs))
+                savedStore.save(SavedLease(name: name, inputs: inputs, mode: mode))
                 showSaveSheet = false
             } label: {
                 Text("Save")
@@ -760,46 +765,98 @@ struct ContentView: View {
         }
     }
 
-    private var savedListSheet: some View {
-        NavigationStack {
-            Group {
+    private var savedPage: some View {
+        ZStack {
+            backgroundLayer
+            ScrollView {
                 if savedStore.leases.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "bookmark")
                             .font(.system(size: 44, weight: .light))
                             .foregroundStyle(.secondary)
-                        Text("No saved leases yet")
+                        Text("No saved deals yet")
                             .font(.headline)
                         Text("Save a calculation to compare dealer offers.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.top, 80)
                 } else {
-                    List {
-                        ForEach(savedStore.leases) { lease in
-                            Button {
-                                inputs = lease.inputs
-                                showSavedSheet = false
-                            } label: {
-                                savedRow(lease).padding(.vertical, 4)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .onDelete { idx in
-                            idx.map { savedStore.leases[$0] }.forEach(savedStore.remove)
-                        }
+                    VStack(spacing: 14) {
+                        savedSectionGroup(.lease, title: "Leases")
+                        savedSectionGroup(.loan, title: "Loans")
                     }
-                }
-            }
-            .navigationTitle("Saved Leases")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { showSavedSheet = false }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 24)
                 }
             }
         }
+        .navigationTitle("Saved")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private func savedSectionGroup(_ section: CalcMode, title: String) -> some View {
+        let items = savedStore.leases.filter { $0.mode == section }
+        let isOpen = expandedSavedSections.contains(section)
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                withAnimation(.smooth(duration: 0.28)) {
+                    if isOpen { expandedSavedSections.remove(section) }
+                    else { expandedSavedSections.insert(section) }
+                }
+            } label: {
+                HStack {
+                    Text(title.uppercased())
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .tracking(1.2)
+                    Text("\(items.count)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .monospacedDigit()
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
+                }
+                .padding(.horizontal, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isOpen {
+                if items.isEmpty {
+                    Text("None yet.")
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(cardBackground)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(items) { lease in
+                            Button {
+                                inputs = lease.inputs
+                                mode = lease.mode
+                                showSavedPage = false
+                            } label: {
+                                savedRow(lease).padding(.vertical, 2)
+                            }
+                            .buttonStyle(.plain)
+                            if lease.id != items.last?.id {
+                                divider
+                            }
+                        }
+                    }
+                    .background(cardBackground)
+                }
+            }
+        }
+        .clipped()
     }
 
     // MARK: - Share
