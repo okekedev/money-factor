@@ -36,9 +36,9 @@ KEYWORDS         = read("keywords.txt")
 PROMO            = read("promotional-text.txt")
 WHATS_NEW        = read("whats-new.txt")
 
-PRIVACY_URL      = "https://okekedev.github.io/LeaseAPR/privacy.html"
-SUPPORT_URL      = "https://okekedev.github.io/LeaseAPR/support.html"
-MARKETING_URL    = "https://okekedev.github.io/LeaseAPR/"
+PRIVACY_URL      = "https://sundai.us/leaseapr/privacy/"
+SUPPORT_URL      = "https://sundai.us/leaseapr/support/"
+MARKETING_URL    = "https://sundai.us/leaseapr/"
 PRIMARY_CATEGORY = "FINANCE"
 
 

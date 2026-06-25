@@ -32,7 +32,7 @@ PRIVACY & DATA:
 • No analytics SDKs, no tracking, no telemetry, no ads
 • Saved offers persist only in UserDefaults on-device
 • No personal information collected
-• Privacy policy: https://okekedev.github.io/LeaseAPR/privacy.html
+• Privacy policy: https://sundai.us/leaseapr/privacy/
 
 KNOWN LIMITATIONS:
 • Requires iOS 18.0 or later

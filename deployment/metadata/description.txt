@@ -25,5 +25,5 @@ WORKS WITH
 • 24 / 36 / 48 / 60 / 72 month terms
 • Any vehicle make or model
 
-Privacy Policy: https://okekedev.github.io/LeaseAPR/privacy.html
-Terms of Use: https://okekedev.github.io/LeaseAPR/terms.html
+Privacy Policy: https://sundai.us/leaseapr/privacy/
+Terms of Use: https://sundai.us/leaseapr/terms/
