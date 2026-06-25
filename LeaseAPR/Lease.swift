@@ -5,13 +5,15 @@ struct LeaseInputs: Codable, Equatable {
     var down: Double           // cash at signing
     var tradeIn: Double        // trade-in credit
     var termMonths: Int        // 24...48
-    var residualPercent: Double // 0...100 (residual as % of price)
+    var residualPercent: Double // 0...100 — lease residual (bank's number)
+    var loanEndValuePercent: Double = 0  // 0...100 — your estimate of resale at end of loan
     var monthly: Double        // post-tax monthly
     var apr: Double            // %
     var mileagePerYear: Int    // 5_000...20_000
     var taxPercent: Double     // 0...100
 
     var residualDollars: Double { price * residualPercent / 100 }
+    var loanEndValueDollars: Double { price * loanEndValuePercent / 100 }
 
     static let porsche911Turbo = LeaseInputs(
         price: 231_000,
@@ -19,6 +21,7 @@ struct LeaseInputs: Codable, Equatable {
         tradeIn: 0,
         termMonths: 36,
         residualPercent: 58,
+        loanEndValuePercent: 0,
         monthly: 4_024,
         apr: 8.79,
         mileagePerYear: 10_000,

@@ -74,7 +74,7 @@ enum LoanCalculator {
         let totalPreTaxPaid = preTaxMonthly * Double(i.termMonths)
         let totalInterest = max(0, totalPreTaxPaid - principal)
 
-        let valueAtEnd = i.price * i.residualPercent / 100
+        let valueAtEnd = i.loanEndValueDollars
         let netCost = max(0, totalCost - valueAtEnd)
         let totalMiles = Double(i.mileagePerYear) * Double(i.termMonths) / 12.0
         let costPerMile = totalMiles > 0 ? netCost / totalMiles : nil

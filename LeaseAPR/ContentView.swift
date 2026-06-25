@@ -248,10 +248,12 @@ struct ContentView: View {
                 pickerRow(.term, icon: "clock.fill", label: "Term",
                           summary: "\(inputs.termMonths) mo")
                 divider
+                let residualPct = mode == .lease ? inputs.residualPercent : inputs.loanEndValuePercent
+                let residualDol = mode == .lease ? inputs.residualDollars : inputs.loanEndValueDollars
                 padRow(.residual,
                        icon: "chart.line.downtrend.xyaxis",
                        label: mode == .lease ? "Residual" : "Value at End",
-                       summary: "\(inputs.residualPercent.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(inputs.residualDollars))",
+                       summary: "\(residualPct.formatted(.number.precision(.fractionLength(0...1))))% · \(currencyFormat(residualDol))",
                        mode: .decimal)
                 divider
                 pickerRow(.mileage, icon: "speedometer", label: "Mileage",
@@ -506,7 +508,7 @@ struct ContentView: View {
         case .price: return String(Int(inputs.price))
         case .down: return String(Int(inputs.down))
         case .tradeIn: return String(Int(inputs.tradeIn))
-        case .residual: return formatDecimal(inputs.residualPercent)
+        case .residual: return formatDecimal(self.mode == .lease ? inputs.residualPercent : inputs.loanEndValuePercent)
         case .monthly: return String(Int(inputs.monthly))
         case .apr: return formatDecimal(inputs.apr)
         case .tax: return formatDecimal(inputs.taxPercent)
@@ -533,7 +535,11 @@ struct ContentView: View {
             inputs.tradeIn = parsed
             recomputeMonthly()
         case .residual:
-            inputs.residualPercent = parsed
+            if mode == .lease {
+                inputs.residualPercent = parsed
+            } else {
+                inputs.loanEndValuePercent = parsed
+            }
             recomputeMonthly()
         case .monthly:
             inputs.monthly = parsed
