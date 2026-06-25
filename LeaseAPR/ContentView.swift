@@ -34,7 +34,6 @@ struct ContentView: View {
                         VStack(spacing: 18) {
                             resultCard
                             inputCard
-                            saveButton
                             if !savedStore.leases.isEmpty {
                                 savedSection
                             }
@@ -79,11 +78,21 @@ struct ContentView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showSavedSheet = true
-                    } label: {
-                        Image(systemName: "bookmark.fill")
-                            .foregroundStyle(.tint)
+                    HStack(spacing: 6) {
+                        Button {
+                            saveName = ""
+                            showSaveSheet = true
+                        } label: {
+                            Image(systemName: "square.and.arrow.down")
+                                .foregroundStyle(validInputs ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                        }
+                        .disabled(!validInputs)
+                        Button {
+                            showSavedSheet = true
+                        } label: {
+                            Image(systemName: "bookmark.fill")
+                                .foregroundStyle(.tint)
+                        }
                     }
                 }
             }
@@ -96,10 +105,8 @@ struct ContentView: View {
                 savedListSheet
             }
             .sheet(isPresented: $showShareSheet) {
-                if let img = renderShareImage() {
-                    ShareSheet(items: [img])
-                        .presentationDetents([.medium, .large])
-                }
+                ShareSheet(items: shareItems())
+                    .presentationDetents([.medium, .large])
             }
             .onChange(of: inputs) { _, new in
                 Self.save(new)
@@ -166,7 +173,7 @@ struct ContentView: View {
             }
 
             VStack(spacing: 6) {
-                metricLabel("Real APR")
+                metricLabel(mode == .lease ? "Lease" : "Loan")
                 Text(percentFormat(inputs.apr / 100))
                     .font(.system(size: 40, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())
@@ -779,11 +786,33 @@ struct ContentView: View {
 
     @MainActor
     private func renderShareImage() -> UIImage? {
-        let view = ShareCardView(inputs: inputs, result: result)
+        let view = ShareCardView(inputs: inputs, result: result, mode: mode)
             .frame(width: 380)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 3
         return renderer.uiImage
+    }
+
+    /// What we hand to UIActivityViewController. Order matters:
+    /// some destinations (Messages, Mail) attach the image AND the text +
+    /// URL, others (Twitter/X) only pick the most relevant ones.
+    @MainActor
+    private func shareItems() -> [Any] {
+        var items: [Any] = []
+        if let img = renderShareImage() {
+            items.append(img)
+        }
+        let aprString = percentFormat(inputs.apr / 100)
+        let cpmString = currencyFormatPrecise(result.costPerMile ?? 0)
+        let monthlyString = currencyFormat(inputs.monthly)
+        items.append(
+            "Decoded my dealer's offer with Money Factor — real APR \(aprString), "
+            + "\(monthlyString)/mo, \(cpmString)/mile. Try it:"
+        )
+        if let url = URL(string: "https://apps.apple.com/app/id6784068163") {
+            items.append(url)
+        }
+        return items
     }
 
     // MARK: - Formatters
@@ -842,6 +871,7 @@ struct ContentView: View {
 private struct ShareCardView: View {
     let inputs: LeaseInputs
     let result: LeaseResult
+    let mode: CalcMode
 
     var body: some View {
         VStack(spacing: 16) {
@@ -857,7 +887,10 @@ private struct ShareCardView: View {
                     .foregroundStyle(.secondary)
             }
             VStack(spacing: 4) {
-                Text("REAL APR").font(.caption.weight(.semibold)).tracking(1).foregroundStyle(.secondary)
+                Text(mode == .lease ? "LEASE" : "LOAN")
+                    .font(.caption.weight(.semibold))
+                    .tracking(1)
+                    .foregroundStyle(.secondary)
                 Text(percentString(inputs.apr / 100))
                     .font(.system(size: 30, weight: .bold, design: .rounded))
                     .monospacedDigit()
