@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 struct ContentView: View {
     @State private var inputs: LeaseInputs = Self.loadOrDefault()
@@ -13,6 +14,8 @@ struct ContentView: View {
     @State private var expandedSavedSections: Set<CalcMode> = []
     @State private var saveName: String = ""
     @StateObject private var savedStore = SavedLeaseStore()
+    @State private var inputsBeforeEdit: LeaseInputs? = nil
+    @Environment(\.requestReview) private var requestReview
 
     enum Field: String, Hashable, CaseIterable {
         case price, down, tradeIn, term, residual, monthly, apr, mileage, tax
@@ -88,6 +91,13 @@ struct ContentView: View {
             }
             .onChange(of: inputs) { _, new in
                 Self.save(new)
+            }
+            .onChange(of: editingField) { old, new in
+                if old == nil, new != nil {
+                    inputsBeforeEdit = inputs
+                } else if old != nil, new == nil {
+                    calculationCompleted()
+                }
             }
         }
     }
@@ -981,6 +991,24 @@ struct ContentView: View {
         case .monthlyBelowDepreciation: "Monthly is below depreciation. Recheck residual or monthly."
         case .residualExceedsPrice: "Residual exceeds cap cost. Recheck residual."
         case .invalidInputs: "Check inputs."
+        }
+    }
+
+    // MARK: - Review prompt
+
+    /// The editor just closed. If the user changed an input and the result
+    /// is valid, count it as a finished calculation; on the 3rd (over 2+
+    /// launches) ask for a review ~1.5 s later, only if nothing is open.
+    private func calculationCompleted() {
+        defer { inputsBeforeEdit = nil }
+        guard validInputs, let before = inputsBeforeEdit, before != inputs,
+              ReviewPrompt.recordCalculation()
+        else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard editingField == nil, !showSaveSheet, !showShareSheet, !showSavedPage else { return }
+            requestReview()
+            ReviewPrompt.markPrompted()
         }
     }
 
