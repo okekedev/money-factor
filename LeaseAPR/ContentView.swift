@@ -16,6 +16,7 @@ struct ContentView: View {
     @StateObject private var savedStore = SavedLeaseStore()
     @State private var inputsBeforeEdit: LeaseInputs? = nil
     @Environment(\.requestReview) private var requestReview
+    @State private var showWelcome = WelcomeView.shouldShow
 
     enum Field: String, Hashable, CaseIterable {
         case price, down, tradeIn, term, residual, monthly, apr, mileage, tax
@@ -76,6 +77,9 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
                 bottomTabBar
+            }
+            .fullScreenCover(isPresented: $showWelcome) {
+                WelcomeView { showWelcome = false }
             }
             .sheet(isPresented: $showSaveSheet) {
                 saveSheet
