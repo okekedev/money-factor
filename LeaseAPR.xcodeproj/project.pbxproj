@@ -15,6 +15,7 @@
 		C2D893EED4A427284FC14DFA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 90F97186E5E61C00C91D795E /* Assets.xcassets */; };
 		D3E551ECF60743F3108A6CB1 /* LeaseAPRApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C56C20FB4CBD8B1F456817 /* LeaseAPRApp.swift */; };
 		E1DEE04473071C8A0C8DE1BA /* ConfettiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B58CF17EF2C5E4C918C037 /* ConfettiView.swift */; };
+		4F2A7C1E9B3D5A6C8E0F1B2D /* ReviewPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3B8D2F0C4E6B7D9F1A2C3E /* ReviewPrompt.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -27,6 +28,7 @@
 		9A0AC7CC914EC9A546D94504 /* NumberPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberPadView.swift; sourceTree = "<group>"; };
 		9A8B3E22C916A9321DFA6FD8 /* Loan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loan.swift; sourceTree = "<group>"; };
 		F6C56C20FB4CBD8B1F456817 /* LeaseAPRApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaseAPRApp.swift; sourceTree = "<group>"; };
+		5A3B8D2F0C4E6B7D9F1A2C3E /* ReviewPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPrompt.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -57,6 +59,7 @@
 				9A8B3E22C916A9321DFA6FD8 /* Loan.swift */,
 				63E46EF40B5EE0DAD262EB85 /* Localizable.xcstrings */,
 				9A0AC7CC914EC9A546D94504 /* NumberPadView.swift */,
+				5A3B8D2F0C4E6B7D9F1A2C3E /* ReviewPrompt.swift */,
 			);
 			path = LeaseAPR;
 			sourceTree = "<group>";
@@ -138,6 +141,7 @@
 				D3E551ECF60743F3108A6CB1 /* LeaseAPRApp.swift in Sources */,
 				B61D30FF9C3ECC3885C0FE3E /* Loan.swift in Sources */,
 				06E8A5C8C3F556F46D45AA85 /* NumberPadView.swift in Sources */,
+				4F2A7C1E9B3D5A6C8E0F1B2D /* ReviewPrompt.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
