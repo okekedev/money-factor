@@ -22,8 +22,8 @@ BASIC WORKFLOW TO TEST:
 4. The Result card at the top updates live: Real APR, Total, Interest, Cost Per Mile
 5. Tap any other section header (Initial Equity, Lease Terms, Payment) to expand and edit those rows the same way
 6. Tap the [ Lease | Loan ] toggle at the bottom to switch modes
-7. Tap "Save Payment" at the bottom to save the current calculation by name (e.g. "Dealer A")
-8. Saved calculations appear in the bookmark icon at the top-right
+7. Tap "Save" at the bottom to save the current calculation by name (e.g. "Dealer A")
+8. Tap "Saved" at the bottom to see the saved calculations
 
 CORE FEATURES:
 • Real APR — reverse-engineered from the dealer's lease or loan quote
