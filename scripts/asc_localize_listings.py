@@ -55,8 +55,8 @@ QUÉ HACE
 • Guarda y compara ofertas de varias agencias
 • Comparte un desglose limpio por mensaje, correo o AirDrop
 
-COMPRA ÚNICA
-Cómpralo una vez y úsalo para siempre. Sin suscripciones, sin anuncios, sin rastreo. Ahorra miles en tu próximo trato por menos de lo que cuesta un café.
+GRATIS, PRO ES UN SOLO PAGO
+La calculadora es gratis, sin anuncios y sin rastreo. Guarda hasta 3 ofertas gratis. Money Factor Pro desbloquea ofertas guardadas ilimitadas con un solo pago. Sin suscripciones.
 
 PRIVACIDAD PRIMERO
 Todos los cálculos ocurren en tu dispositivo. La app nunca sube tus datos, nunca te rastrea, nunca ve la información de tu agencia.
@@ -80,8 +80,8 @@ QUÉ HACE
 • Guarda y compara ofertas de varios concesionarios
 • Comparte un resumen limpio por SMS, correo o AirDrop
 
-COMPRA ÚNICA
-Compra una vez y úsalo para siempre. Sin suscripciones, sin anuncios, sin seguimiento.
+GRATIS, PRO ES UN SOLO PAGO
+La calculadora es gratis, sin anuncios y sin seguimiento. Guarda hasta 3 ofertas gratis. Money Factor Pro desbloquea ofertas guardadas ilimitadas con un solo pago. Sin suscripciones.
 
 Política de privacidad: https://sundai.us/leaseapr/privacy/
 Condiciones de uso: https://sundai.us/leaseapr/terms/""",
@@ -102,8 +102,8 @@ O QUE FAZ
 • Salva e compara ofertas de diferentes concessionárias
 • Compartilha um resumo limpo por mensagem, e-mail ou AirDrop
 
-COMPRA ÚNICA
-Compre uma vez, use para sempre. Sem assinaturas, sem anúncios, sem rastreio.
+GRÁTIS, O PRO É UMA COMPRA ÚNICA
+A calculadora é grátis, sem anúncios e sem rastreio. Salve até 3 ofertas de graça. O Money Factor Pro libera ofertas salvas ilimitadas com uma única compra. Sem assinaturas.
 
 Política de privacidade: https://sundai.us/leaseapr/privacy/
 Termos de uso: https://sundai.us/leaseapr/terms/""",
@@ -124,8 +124,8 @@ CE QU'ELLE FAIT
 • Sauvegarde et compare les offres de plusieurs concessionnaires
 • Partage un récapitulatif clair par SMS, e-mail ou AirDrop
 
-ACHAT UNIQUE
-Achète une fois, utilise toujours. Pas d'abonnement, pas de pub, pas de pistage.
+GRATUITE, PRO EN UN SEUL ACHAT
+La calculatrice est gratuite, sans pub ni pistage. Enregistre jusqu'à 3 offres gratuitement. Money Factor Pro débloque les offres enregistrées illimitées en un seul achat. Pas d'abonnement.
 
 Politique de confidentialité : https://sundai.us/leaseapr/privacy/
 Conditions d'utilisation : https://sundai.us/leaseapr/terms/""",
@@ -146,8 +146,8 @@ CE QU'ELLE FAIT
 • Sauvegarde et compare les offres de plusieurs concessionnaires
 • Partage un résumé propre par texto, courriel ou AirDrop
 
-ACHAT UNIQUE
-Achète une fois, utilise pour toujours. Aucun abonnement, aucune pub, aucun suivi.
+GRATUITE, PRO EN UN SEUL ACHAT
+La calculatrice est gratuite, sans pub ni suivi. Enregistre jusqu'à 3 offres gratuitement. Money Factor Pro débloque les offres enregistrées illimitées en un seul achat. Aucun abonnement.
 
 Confidentialité : https://sundai.us/leaseapr/privacy/
 Conditions : https://sundai.us/leaseapr/terms/""",
@@ -168,8 +168,8 @@ WAS SIE KANN
 • Speichere und vergleiche Angebote verschiedener Händler
 • Teile eine saubere Auswertung per Nachricht, E-Mail oder AirDrop
 
-EINMALKAUF
-Einmal kaufen, für immer nutzen. Kein Abo, keine Werbung, kein Tracking.
+KOSTENLOS, PRO PER EINMALKAUF
+Der Rechner ist kostenlos, ohne Werbung und ohne Tracking. Speichere bis zu 3 Angebote gratis. Money Factor Pro schaltet unbegrenzt gespeicherte Angebote mit einem einzigen Kauf frei. Kein Abo.
 
 Datenschutz: https://sundai.us/leaseapr/privacy/
 Nutzungsbedingungen: https://sundai.us/leaseapr/terms/""",
@@ -190,8 +190,8 @@ COSA FA
 • Salva e confronta offerte di più concessionari
 • Condividi un riepilogo pulito via SMS, email o AirDrop
 
-ACQUISTO UNICO
-Compralo una volta, usalo per sempre. Niente abbonamenti, niente pubblicità, niente tracciamento.
+GRATIS, PRO CON UN SOLO ACQUISTO
+La calcolatrice è gratuita, senza pubblicità e senza tracciamento. Salva fino a 3 offerte gratis. Money Factor Pro sblocca offerte salvate illimitate con un solo acquisto. Niente abbonamenti.
 
 Privacy: https://sundai.us/leaseapr/privacy/
 Termini: https://sundai.us/leaseapr/terms/""",
@@ -212,8 +212,8 @@ WAT HET DOET
 • Bewaar en vergelijk aanbiedingen van meerdere dealers
 • Deel een nette uitsplitsing via bericht, e-mail of AirDrop
 
-EENMALIGE AANKOOP
-Eén keer kopen, voor altijd gebruiken. Geen abonnementen, geen advertenties, geen tracking.
+GRATIS, PRO IS ÉÉN AANKOOP
+De calculator is gratis, zonder advertenties en zonder tracking. Bewaar gratis tot 3 aanbiedingen. Money Factor Pro ontgrendelt onbeperkt bewaarde aanbiedingen met één aankoop. Geen abonnementen.
 
 Privacybeleid: https://sundai.us/leaseapr/privacy/
 Voorwaarden: https://sundai.us/leaseapr/terms/""",
@@ -234,8 +234,8 @@ Voorwaarden: https://sundai.us/leaseapr/terms/""",
 • 複数ディーラーの提案を保存して比較
 • クリーンな計算結果をメッセージ、メール、AirDropで共有
 
-買い切り
-一度買えば、ずっと使えます。サブスク無し、広告無し、トラッキング無し。
+無料、Proは買い切り
+計算機は無料で、広告もトラッキングもありません。オファーは3件まで無料で保存できます。Money Factor Pro を一度購入すると、保存できるオファーが無制限になります。サブスク無し。
 
 プライバシーポリシー: https://sundai.us/leaseapr/privacy/
 利用規約: https://sundai.us/leaseapr/terms/""",
@@ -256,8 +256,8 @@ Voorwaarden: https://sundai.us/leaseapr/terms/""",
 • 여러 딜러 제안을 저장하고 비교
 • 깔끔한 결과를 메시지, 이메일, AirDrop으로 공유
 
-일회 구매
-한 번 구매로 평생 사용. 구독 없음, 광고 없음, 추적 없음.
+무료, Pro는 일회 구매
+계산기는 무료이며 광고와 추적이 없습니다. 견적은 3개까지 무료로 저장할 수 있습니다. Money Factor Pro는 한 번 구매로 무제한 저장을 제공합니다. 구독 없음.
 
 개인정보처리방침: https://sundai.us/leaseapr/privacy/
 이용약관: https://sundai.us/leaseapr/terms/""",
@@ -278,8 +278,8 @@ Voorwaarden: https://sundai.us/leaseapr/terms/""",
 • 保存并对比多家经销商的报价
 • 通过短信、邮件或 AirDrop 分享整洁的明细
 
-一次性付费
-买一次，用一辈子。没有订阅，没有广告，没有跟踪。
+免费使用，Pro 一次性购买
+计算器免费，没有广告，没有跟踪。可免费保存最多 3 个报价。Money Factor Pro 一次购买即可无限保存报价。没有订阅。
 
 隐私政策：https://sundai.us/leaseapr/privacy/
 使用条款：https://sundai.us/leaseapr/terms/""",
@@ -300,8 +300,8 @@ Voorwaarden: https://sundai.us/leaseapr/terms/""",
 • 保存並比較多家經銷商的報價
 • 透過訊息、郵件或 AirDrop 分享乾淨的明細
 
-一次付費
-買一次，用一輩子。沒有訂閱，沒有廣告，沒有追蹤。
+免費使用，Pro 一次買斷
+計算機免費，沒有廣告，沒有追蹤。可免費儲存最多 3 個報價。Money Factor Pro 一次購買即可無限儲存報價。沒有訂閱。
 
 隱私政策：https://sundai.us/leaseapr/privacy/
 使用條款：https://sundai.us/leaseapr/terms/""",
@@ -322,8 +322,8 @@ Voorwaarden: https://sundai.us/leaseapr/terms/""",
 • حفظ ومقارنة عروض من عدة معارض
 • مشاركة ملخص نظيف عبر الرسائل أو البريد أو AirDrop
 
-دفعة واحدة
-اشترِ مرة، استخدم للأبد. بدون اشتراك، بدون إعلانات، بدون تتبع.
+مجاني، و Pro بدفعة واحدة
+الحاسبة مجانية، بدون إعلانات وبدون تتبع. احفظ حتى 3 عروض مجانًا. يتيح Money Factor Pro حفظ عروض غير محدودة بعملية شراء واحدة. بدون اشتراك.
 
 سياسة الخصوصية: https://sundai.us/leaseapr/privacy/
 شروط الاستخدام: https://sundai.us/leaseapr/terms/""",
@@ -344,8 +344,8 @@ CO ROBI
 • Zapisywanie i porównywanie ofert różnych dealerów
 • Czysty podział do udostępnienia SMS-em, mailem lub AirDrop
 
-JEDNORAZOWY ZAKUP
-Kupujesz raz, używasz na zawsze. Bez subskrypcji, bez reklam, bez śledzenia.
+ZA DARMO, PRO W JEDNYM ZAKUPIE
+Kalkulator jest darmowy, bez reklam i bez śledzenia. Zapisz do 3 ofert za darmo. Money Factor Pro odblokowuje nieograniczoną liczbę zapisanych ofert jednym zakupem. Bez subskrypcji.
 
 Polityka prywatności: https://sundai.us/leaseapr/privacy/
 Regulamin: https://sundai.us/leaseapr/terms/""",
@@ -366,8 +366,8 @@ NE YAPAR
 • Birden fazla bayinin teklifini kaydet ve karşılaştır
 • Temiz özetı mesaj, e-posta veya AirDrop ile paylaş
 
-TEK SEFERLİK SATIN ALMA
-Bir kere satın al, sonsuza dek kullan. Abonelik yok, reklam yok, takip yok.
+ÜCRETSİZ, PRO TEK SEFERLİK SATIN ALMA
+Hesap makinesi ücretsiz; reklam yok, takip yok. 3 teklife kadar ücretsiz kaydet. Money Factor Pro, tek bir satın almayla sınırsız teklif kaydetmeni sağlar. Abonelik yok.
 
 Gizlilik Politikası: https://sundai.us/leaseapr/privacy/
 Kullanım Koşulları: https://sundai.us/leaseapr/terms/""",
@@ -388,8 +388,8 @@ VAD APPEN GÖR
 • Spara och jämför erbjudanden från flera återförsäljare
 • Dela en städad sammanställning via meddelande, e-post eller AirDrop
 
-ENGÅNGSKÖP
-Köp en gång, använd för alltid. Inga abonnemang, inga annonser, ingen spårning.
+GRATIS, PRO ÄR ETT ENGÅNGSKÖP
+Kalkylatorn är gratis, utan annonser och utan spårning. Spara upp till 3 erbjudanden gratis. Money Factor Pro låser upp obegränsat antal sparade erbjudanden med ett enda köp. Inga abonnemang.
 
 Integritetspolicy: https://sundai.us/leaseapr/privacy/
 Användarvillkor: https://sundai.us/leaseapr/terms/""",
@@ -410,8 +410,8 @@ Användarvillkor: https://sundai.us/leaseapr/terms/""",
 • Сохраняй и сравнивай предложения нескольких дилеров
 • Делись чистым расчётом по СМС, почте или AirDrop
 
-ОДНОРАЗОВАЯ ПОКУПКА
-Купи один раз — пользуйся всегда. Никаких подписок, рекламы и слежения.
+БЕСПЛАТНО, PRO — ОДНА ПОКУПКА
+Калькулятор бесплатный, без рекламы и слежения. Сохраняй до 3 предложений бесплатно. Money Factor Pro открывает неограниченное сохранение предложений одной покупкой. Никаких подписок.
 
 Конфиденциальность: https://sundai.us/leaseapr/privacy/
 Условия использования: https://sundai.us/leaseapr/terms/""",
