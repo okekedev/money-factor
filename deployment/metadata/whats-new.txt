@@ -1,1 +1,1 @@
-First release. Decode the money factor and real APR on any lease or loan in seconds.
+Money Factor Pro: save every dealer's offer with one purchase, no subscription. Free still keeps 3 saved offers, and you can now press and hold a saved offer to delete it.

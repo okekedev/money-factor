@@ -2,13 +2,18 @@ APP REVIEW INFORMATION
 
 TESTING THE APP:
 
-This is a one-time purchase paid app. No subscription, no in-app purchase, no account, no login. The app works entirely offline and never uploads any data.
+The app is free. It has one non-consumable in-app purchase, Money Factor Pro (com.christianokeke.LeaseAPR.pro), which unlocks unlimited saved offers. No subscription, no account, no login. The app works entirely offline and never uploads any data.
+
+TO SEE THE PURCHASE:
+1. Tap "Save" at the bottom, enter any name and tap Save. Repeat until 3 offers are saved.
+2. Tap "Save" a 4th time. The Money Factor Pro sheet opens with the price, "Unlock Pro" and "Restore Purchases".
+3. The same sheet also opens from "Unlock Pro" at the top right of the Saved page.
 
 REQUIRED PERMISSIONS:
 None. The app does not request any system permissions.
 
 WHAT REVIEWERS WILL SEE:
-On launch the user lands on the calculator. All features are unlocked — there is no paywall, no upsell, no gated content.
+On launch the user lands on the calculator. Every calculation is free. The only limit is on saved offers: free keeps 3, Pro keeps unlimited.
 
 BASIC WORKFLOW TO TEST:
 1. Launch the app

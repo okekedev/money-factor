@@ -1,0 +1,38 @@
+{
+  "identifier" : "5E2A9C41",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "7B3D1F62",
+      "localizations" : [
+        {
+          "description" : "Save unlimited lease and loan offers. One-time purchase.",
+          "displayName" : "Money Factor Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.christianokeke.LeaseAPR.pro",
+      "referenceName" : "Money Factor Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

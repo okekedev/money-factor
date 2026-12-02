@@ -17,6 +17,7 @@
 		E1DEE04473071C8A0C8DE1BA /* ConfettiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B58CF17EF2C5E4C918C037 /* ConfettiView.swift */; };
 		4F2A7C1E9B3D5A6C8E0F1B2D /* ReviewPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3B8D2F0C4E6B7D9F1A2C3E /* ReviewPrompt.swift */; };
 		3B9E2C7D5A1F4E8B6C0D2A47 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D4E9A2B6F8A0C3E5D7B91 /* WelcomeView.swift */; };
+		A7C3E91F4B2D6E8F0A1C3B5D /* ProStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D4F02A5C3E7F9A1B2D4C6E /* ProStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +32,8 @@
 		F6C56C20FB4CBD8B1F456817 /* LeaseAPRApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaseAPRApp.swift; sourceTree = "<group>"; };
 		5A3B8D2F0C4E6B7D9F1A2C3E /* ReviewPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPrompt.swift; sourceTree = "<group>"; };
 		7C1D4E9A2B6F8A0C3E5D7B91 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		B8D4F02A5C3E7F9A1B2D4C6E /* ProStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProStore.swift; sourceTree = "<group>"; };
+		C9E5A13B6D4F8A0B2C3E5D7F /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Products.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -61,6 +64,8 @@
 				9A8B3E22C916A9321DFA6FD8 /* Loan.swift */,
 				63E46EF40B5EE0DAD262EB85 /* Localizable.xcstrings */,
 				9A0AC7CC914EC9A546D94504 /* NumberPadView.swift */,
+				C9E5A13B6D4F8A0B2C3E5D7F /* Products.storekit */,
+				B8D4F02A5C3E7F9A1B2D4C6E /* ProStore.swift */,
 				5A3B8D2F0C4E6B7D9F1A2C3E /* ReviewPrompt.swift */,
 				7C1D4E9A2B6F8A0C3E5D7B91 /* WelcomeView.swift */,
 			);
@@ -144,6 +149,7 @@
 				D3E551ECF60743F3108A6CB1 /* LeaseAPRApp.swift in Sources */,
 				B61D30FF9C3ECC3885C0FE3E /* Loan.swift in Sources */,
 				06E8A5C8C3F556F46D45AA85 /* NumberPadView.swift in Sources */,
+				A7C3E91F4B2D6E8F0A1C3B5D /* ProStore.swift in Sources */,
 				4F2A7C1E9B3D5A6C8E0F1B2D /* ReviewPrompt.swift in Sources */,
 				3B9E2C7D5A1F4E8B6C0D2A47 /* WelcomeView.swift in Sources */,
 			);
@@ -204,7 +210,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = TUG3BHLSM4;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -224,7 +230,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -288,7 +294,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = TUG3BHLSM4;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -314,7 +320,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

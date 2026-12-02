@@ -13,8 +13,8 @@ WHAT IT DOES
 WHY IT EXISTS
 Dealers quote leases in "money factor" because consumers don't recognize it — a money factor of 0.00295 sounds tiny but it's a 7.08% APR. They quote loans in monthly payments because that's easier to swallow than the rate they marked up. Both tactics work because doing the math at the desk is hard. This app does it in under a second.
 
-ONE-TIME PURCHASE
-Buy it once, use it forever. No subscriptions, no ads, no tracking. Save thousands on your next deal for less than the price of a coffee.
+FREE TO USE, PRO IS ONE PURCHASE
+The calculator is free, with no ads and no tracking. Save up to 3 dealer offers for free. Money Factor Pro unlocks unlimited saved offers with a single one-time purchase. No subscriptions.
 
 PRIVACY FIRST
 Every calculation happens on your device. The app never uploads your numbers, never tracks you, never sees your dealer info. Saved offers live only in your phone's local storage.

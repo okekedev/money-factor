@@ -14,6 +14,8 @@ struct ContentView: View {
     @State private var expandedSavedSections: Set<CalcMode> = []
     @State private var saveName: String = ""
     @StateObject private var savedStore = SavedLeaseStore()
+    @StateObject private var proStore = ProStore()
+    @State private var showPaywall: Bool = false
     @State private var inputsBeforeEdit: LeaseInputs? = nil
     @Environment(\.requestReview) private var requestReview
     @State private var showWelcome = WelcomeView.shouldShow
@@ -103,6 +105,9 @@ struct ContentView: View {
                     calculationCompleted()
                 }
             }
+        }
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView(store: proStore)
         }
     }
 
@@ -659,8 +664,7 @@ struct ContentView: View {
             }
             tabButton(icon: "square.and.arrow.down", label: "Save",
                       isActive: false, disabled: !validInputs) {
-                saveName = ""
-                showSaveSheet = true
+                startSave()
             }
             tabButton(icon: "bookmark.fill", label: "Saved",
                       isActive: false) {
@@ -705,8 +709,7 @@ struct ContentView: View {
 
     private var saveButton: some View {
         Button {
-            saveName = ""
-            showSaveSheet = true
+            startSave()
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "bookmark.fill")
@@ -723,6 +726,17 @@ struct ContentView: View {
         }
         .disabled(!validInputs)
         .buttonStyle(.plain)
+    }
+
+    /// Free users keep up to `ProStore.freeSavedLimit` offers. One more
+    /// opens the Pro sheet instead of the save sheet.
+    private func startSave() {
+        if proStore.isAtSavedLimit(savedCount: savedStore.leases.count) {
+            showPaywall = true
+        } else {
+            saveName = ""
+            showSaveSheet = true
+        }
     }
 
     // MARK: - Saved section
@@ -747,12 +761,21 @@ struct ContentView: View {
                 let topThree = Array(savedStore.leases.prefix(3))
                 ForEach(topThree) { lease in
                     savedRow(lease)
+                        .contextMenu { deleteSavedButton(lease) }
                     if lease.id != topThree.last?.id {
                         divider
                     }
                 }
             }
             .background(cardBackground)
+        }
+    }
+
+    private func deleteSavedButton(_ lease: SavedLease) -> some View {
+        Button(role: .destructive) {
+            withAnimation { savedStore.remove(lease) }
+        } label: {
+            Label("Delete", systemImage: "trash")
         }
     }
 
@@ -814,6 +837,12 @@ struct ContentView: View {
             Button {
                 let name = saveName.trimmingCharacters(in: .whitespaces)
                 guard !name.isEmpty else { return }
+                if proStore.isAtSavedLimit(savedCount: savedStore.leases.count) {
+                    showSaveSheet = false
+                    // Let the save sheet finish closing before the Pro sheet opens.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { showPaywall = true }
+                    return
+                }
                 savedStore.save(SavedLease(name: name, inputs: inputs, mode: mode))
                 showSaveSheet = false
             } label: {
@@ -855,6 +884,14 @@ struct ContentView: View {
                     VStack(spacing: 14) {
                         savedSectionGroup(.lease, title: "Leases")
                         savedSectionGroup(.loan, title: "Loans")
+                        if !proStore.isPro {
+                            Text("Free keeps \(ProStore.freeSavedLimit) offers. Press and hold one to delete it, or unlock Pro to save them all.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 12)
+                                .padding(.top, 4)
+                        }
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
@@ -864,6 +901,14 @@ struct ContentView: View {
         }
         .navigationTitle("Saved")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !proStore.isPro {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Unlock Pro") { showPaywall = true }
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -917,6 +962,7 @@ struct ContentView: View {
                                 savedRow(lease).padding(.vertical, 2)
                             }
                             .buttonStyle(.plain)
+                            .contextMenu { deleteSavedButton(lease) }
                             if lease.id != items.last?.id {
                                 divider
                             }
@@ -1010,7 +1056,7 @@ struct ContentView: View {
         else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.5))
-            guard editingField == nil, !showSaveSheet, !showShareSheet, !showSavedPage else { return }
+            guard editingField == nil, !showSaveSheet, !showShareSheet, !showSavedPage, !showPaywall else { return }
             requestReview()
             ReviewPrompt.markPrompted()
         }
